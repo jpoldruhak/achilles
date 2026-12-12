@@ -13,7 +13,7 @@
 | `train` | Tréning: banner strany (Ľ modrá / P purpurová / 2 obe), ilustrácia, kruhový časovač, hlas, kontrolné video/fotky |
 | `done` | „Ako to bolo?“ (ťahalo / mierne bolelo / bolelo) |
 | `gain` | Výsledok: +XP, +€, nový rank, nové odznaky |
-| `parent` | Rodičovská zóna (po PIN): schvaľovanie, týždenné meranie, vyplácanie, skríning, pripomienky, pravidlá, záloha, testovací režim |
+| `parent` | Rodičovská zóna (po PIN): schvaľovanie, týždenné meranie, vyplácanie, skríning, správa pre lekára, pripomienky, pravidlá, záloha, testovací režim |
 
 Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), prehrávač animácií (úvod 8 scén, „Čo hrozí“ 6 scén) so slovenským TTS, hudbou a titulkami, PIN modal.
 
@@ -57,6 +57,11 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 
 ## Týždenné meranie
 - 3 merania na nohu + výška, medián. Rozptyl > 1,5 cm → výzva zopakovať. Skok > 3 cm oproti poslednému → druhé potvrdenie. Na rade 7 dní po poslednom meraní.
+
+## Správa pre lekára
+- Rodičovská zóna → Skríning → „Správa pre lekára (PDF)“. Otvorí tlačovú stránku (`#rpt`, vždy svetlá) a cez systémovú tlač Chrome sa uloží ako PDF (A4). Bez knižníc, offline, nič sa neodosiela.
+- Obsah: posledný skríning (výsledok, varovné znaky, obmedzenia, poznámky, všetky odpovede a merania – detail len ak uložený `draft` zodpovedá poslednému záznamu v `hist`), história skríningov, koleno k stene (graf, tabuľka cm a °, potvrdené zlepšenie), dochádzka po týždňoch (max 8, od prvého tréningu), bolesť po tréningoch, aktuálny cvičebný program.
+- Počítajú sa len schválené tréningy (čakajúce a zamietnuté nie; počet zamietnutých sa uvedie).
 
 ## Pripomienky
 - Čas (predvolené 17:00), voliteľne aj meranie. Systémové notifikácie cez service worker: presne v čase, kým appka žije; pri zavretej appke Periodic Background Sync (min. 3 h, rozhoduje Chrome). Najspoľahlivejšie: odkazy na opakované udalosti v Google Kalendári.

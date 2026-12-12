@@ -3,7 +3,7 @@
 ## 0. Overiť hneď po presune
 - [ ] GitHub Pages zapnuté (Settings → Pages → main, /) a `https://jpoldruhak.github.io/achilles/` sa načíta
 - [ ] V telefóne nainštalovaná verzia z GitHub Pages; v Rodičovskej zóne verzia `2026-11-04-4` alebo novšia
-- [ ] `python tools/build.py` a `python tools/smoke_test.py` prejdú na Janovom PC
+- [ ] `python tools/build.py` a `python tools/smoke_test.py` prejdú na Janovom PC (v cloude Claude Code prešli 2026-12-12; Playwright pre Python musí mať rovnakú verziu ako nainštalovaný Chromium)
 
 ## 1. Otvorené rozhodnutia pre Jana (pýtať sa)
 - **Synchronizácia rodič ↔ syn**: dnes všetko len v synovom telefóne, rodič schvaľuje na jeho telefóne. Možnosti: (a) FastAPI + SQLite na `impiqvps` s prihlásením rodiča (odporúčané, zdravotné dáta ostanú na Janovom serveri); (b) ponechať 1 zariadenie.
@@ -11,7 +11,7 @@
 - **Názov**: Achilles vs. pôvodný pracovný názov Pätička.
 
 ## 2. Funkcie (poradie)
-- [ ] Export PDF pre ortopéda: skríning, vývoj koleno k stene v cm a °, dochádzka, bolesť po tréningoch
+- [x] Export PDF pre ortopéda: skríning, vývoj koleno k stene v cm a °, dochádzka, bolesť po tréningoch (2026-12-12, Rodičovská zóna → Skríning → Správa pre lekára; v telefóne overiť „Uložiť ako PDF“)
 - [ ] Progresia dávky: ak sa koleno k stene 4–6 týždňov nezlepší o ≥ 0,5 cm, ponúknuť strečing 2× denne / upozorniť na kontrolu u lekára (nočná dlaha)
 - [ ] Cviky predpísané fyzioterapeutom: editor cvikov v Rodičovskej zóne (názov, séria, čas, strany, ilustrácia/foto)
 - [ ] Meranie uhla gyroskopom (DeviceOrientation, telefón na holeni) ako doplnok k cm

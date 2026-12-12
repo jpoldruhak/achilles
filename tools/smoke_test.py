@@ -4,7 +4,7 @@
 Spustenie:  python tools/smoke_test.py
 Predpoklad: pip install playwright && playwright install chromium
 Prejde testovací režim: ukážkový skríning (oranžová), celý tréning s rýchlymi časovačmi,
-uloženie, schválenie v rodičovskej zóne. Skončí chybou pri JS chybe alebo vodorovnom posúvaní.
+uloženie, schválenie v rodičovskej zóne, správa pre lekára (tools/report.png, tools/report.pdf). Skončí chybou pri JS chybe alebo vodorovnom posúvaní.
 """
 import asyncio, functools, http.server, pathlib, sys, threading
 from playwright.async_api import async_playwright
@@ -44,6 +44,13 @@ async def main():
         await pg.check("#tp-pull"); await pg.click("#saveS"); await pg.wait_for_timeout(300)
         await pg.click("#home"); await pg.click("#parentBtn"); await pg.wait_for_timeout(800)
         if await pg.is_visible(".apr"): await pg.click(".apr")
+        # správa pre lekára: doplní ukážkové týždne a merania, otvorí, uloží PDF a zavrie
+        await pg.click("#tWeek"); await pg.click("#tMeas"); await pg.click("#report"); await pg.wait_for_timeout(300)
+        if not await pg.is_visible("#rpt"): errs.append("správa sa neotvorila")
+        if await pg.evaluate("document.documentElement.scrollWidth > innerWidth"): errs.append("správa: vodorovné posúvanie")
+        await pg.screenshot(path=str(ROOT / "tools" / "report.png"), full_page=True)
+        await pg.emulate_media(media="print"); await pg.pdf(path=str(ROOT / "tools" / "report.pdf"), format="A4"); await pg.emulate_media(media="screen")
+        await pg.click("#rClose"); await pg.wait_for_timeout(200)
         await pg.click("#lockBtn"); await pg.wait_for_timeout(300)
         if await pg.evaluate("document.documentElement.scrollWidth > innerWidth"): errs.append("vodorovné posúvanie")
         await pg.screenshot(path=str(ROOT / "tools" / "smoke.png"), full_page=True)

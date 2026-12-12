@@ -17,3 +17,4 @@
 | 2026-11-04 | Service worker network-first pre index.html + auto-reload | stará verzia v telefóne sa neaktualizovala |
 | 2026-11-05 | Hosting GitHub Pages (jpoldruhak/achilles) namiesto localhost cez adb | adb cez Wi-Fi na Poco F5 nespoľahlivé; Pages = automatické aktualizácie |
 | 2026-12-12 | Zdroj v `src/`, zostavenie `tools/build.py`, test `tools/smoke_test.py` | presun do Claude Code; build je reprodukovateľný (overené byte-po-byte s nasadenou verziou) |
+| 2026-12-12 | Správa pre lekára cez `window.print()` → Uložiť ako PDF, nie PDF knižnica | offline, 0 kB navyše, text v PDF ostane vyhľadateľný; dáta neopúšťajú telefón, kým ich Jan sám nepošle |
