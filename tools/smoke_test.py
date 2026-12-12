@@ -59,4 +59,5 @@ async def main():
     print("OK" if not errs else "CHYBY: " + "; ".join(errs))
     sys.exit(1 if errs else 0)
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

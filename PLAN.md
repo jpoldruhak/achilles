@@ -12,11 +12,11 @@
 
 ## 2. Funkcie (poradie)
 - [x] Export PDF pre ortopéda: skríning, vývoj koleno k stene v cm a °, dochádzka, bolesť po tréningoch (2026-12-12, Rodičovská zóna → Skríning → Správa pre lekára; v telefóne overiť „Uložiť ako PDF“)
-- [ ] Progresia dávky: ak sa koleno k stene 4–6 týždňov nezlepší o ≥ 0,5 cm, ponúknuť strečing 2× denne / upozorniť na kontrolu u lekára (nočná dlaha)
+- [~] Progresia dávky (2026-12-12: len upozornenie pre rodiča pri stagnácii, dávkovanie sa nemení – čaká na rozhodnutie Jana/ortopéda): ak sa koleno k stene 4–6 týždňov nezlepší o ≥ 0,5 cm, ponúknuť strečing 2× denne / upozorniť na kontrolu u lekára (nočná dlaha)
 - [ ] Cviky predpísané fyzioterapeutom: editor cvikov v Rodičovskej zóne (názov, séria, čas, strany, ilustrácia/foto)
 - [ ] Meranie uhla gyroskopom (DeviceOrientation, telefón na holeni) ako doplnok k cm
-- [ ] Bezpečnejší PIN: PBKDF2/WebCrypto namiesto jednoduchého hashu, blokovanie po 5 pokusoch
-- [ ] História tréningov pre rodiča (kalendár, bolesť, odchody z appky)
+- [x] Bezpečnejší PIN: PBKDF2/WebCrypto namiesto jednoduchého hashu, blokovanie po 5 pokusoch (2026-12-12)
+- [x] História tréningov pre rodiča: tabuľka posledných 60 (dátum, hodina, série, preskočené, odchody, bolesť, stav) (2026-12-12; kalendárové zobrazenie nie)
 
 ## 3. Technický dlh
 - [ ] `src/app.html` má ~136 kB a ~1 600 riadkov v jednom bloku – rozdeliť na moduly (src/js/*.js) a build ich spojí; bez frameworku

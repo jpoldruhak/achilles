@@ -13,7 +13,8 @@ src/fonts.html          vložené písma Saira + Saira Condensed (base64 woff2),
 src/sw.js               service worker (cache, pripomienky, periodic sync), značka @VER@
 src/manifest.webmanifest, src/icon-*.png
 tools/build.py          zostaví koreň repa z src/  (index.html, sw.js, manifest, ikony, .nojekyll)
-tools/smoke_test.py     Playwright test na 390 px: testovací režim, celý tréning, schválenie
+tools/smoke_test.py     Playwright test na 390 px: testovací režim, celý tréning, schválenie, správa pre lekára
+tools/logic_test.py     test pravidiel cez funkcie appky (preskakovanie, PIN, merania, upozornenia, médiá)
 index.html, sw.js, …    ZOSTAVENÝ výstup v koreni – GitHub Pages servuje koreň vetvy main. Needitovať priamo.
 ```
 
@@ -21,7 +22,7 @@ index.html, sw.js, …    ZOSTAVENÝ výstup v koreni – GitHub Pages servuje k
 
 1. Edituj `src/app.html` (prípadne `src/sw.js`).
 2. `python tools/build.py` – vytvorí novú verziu (dátum-poradie, napr. `2026-12-12-1`). Verzia je v Rodičovskej zóne a mení názov cache.
-3. `python tools/smoke_test.py` – musí vypísať `OK`. Pri UI zmenách pozri aj `tools/smoke.png`.
+3. `python tools/smoke_test.py` a `python tools/logic_test.py` – oba musia vypísať `OK`. Pri UI zmenách pozri aj `tools/smoke.png`.
 4. Commit `feat: …` / `fix: …`. **Pred `git push` sa spýtaj Jana** – push = okamžité nasadenie do synovho telefónu.
 
 Lokálny náhľad: `python -m http.server 8771` v koreni repa, otvoriť `http://localhost:8771/#test` (testovací režim so samostatnými dátami).

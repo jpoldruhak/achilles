@@ -18,3 +18,8 @@
 | 2026-11-05 | Hosting GitHub Pages (jpoldruhak/achilles) namiesto localhost cez adb | adb cez Wi-Fi na Poco F5 nespoľahlivé; Pages = automatické aktualizácie |
 | 2026-12-12 | Zdroj v `src/`, zostavenie `tools/build.py`, test `tools/smoke_test.py` | presun do Claude Code; build je reprodukovateľný (overené byte-po-byte s nasadenou verziou) |
 | 2026-12-12 | Správa pre lekára cez `window.print()` → Uložiť ako PDF, nie PDF knižnica | offline, 0 kB navyše, text v PDF ostane vyhľadateľný; dáta neopúšťajú telefón, kým ich Jan sám nepošle |
+| 2026-12-12 | Preskočená séria (zostáva > 20 % času) sa neráta | inak sa dal „celý tréning“ (+50 XP, +1 €) získať preklikaním za pár sekúnd |
+| 2026-12-12 | Limit uložených tréningov 400 → 5 000, skríningov 30 → 200 | XP, odznaky a odmeny sa rátajú z celej histórie; orezanie by po ~200 dňoch znížilo zarobené pod vyplatené a posunulo východisko |
+| 2026-12-12 | Zlepšenie: 1 hodnota na deň; termín merania od najnovšieho záznamu | 2 záznamy z jedného dňa nie sú 2 nezávislé potvrdenia (chyba merania ±0,6 cm) |
+| 2026-12-12 | Stagnácia a opakovaná bolesť = upozornenie rodičovi, nie automatická zmena tréningu | dávkovanie mení len Jan po porade s lekárom |
+| 2026-12-12 | Siroty médií (fotky/videá bez čakajúceho tréningu) sa mažú pri štarte | fotky dieťaťa nesmú zostať v telefóne po zrušenom alebo prerušenom tréningu |

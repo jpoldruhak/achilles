@@ -536,7 +536,7 @@ function store(){
   if(r.level==="red") LSset(K("docok"),false);
   if(hs[0]&&hs[0].d===d) hs.shift();
   hs.unshift({d,level:r.level,kl:r.kl,kr:r.kr,hp:A.heelpain==="yes"});
-  try{localStorage.setItem(K("hist"),JSON.stringify(hs.slice(0,30)))}catch(e){}
+  try{localStorage.setItem(K("hist"),JSON.stringify(hs.slice(0,200)))}catch(e){}
 }
 
 const LV={green:["Zelená","Členok v norme"],orange:["Oranžová","Obmedzená pohyblivosť"],red:["Červená","Najprv k lekárovi"]};
@@ -743,7 +743,7 @@ const SAMPLE={height:"146",ktwL1:"5.8",ktwL2:"6",ktwL3:"6.3",ktwR1:"7.5",ktwR2:"
  heelwalk:"part",squat:"lift",dfSL:"exact",dfSR:"under",dfBL:"slight",dfBR:"exact",ktwL:"6",ktwR:"7.5"};
 function reload(){TEST=(()=>{try{return localStorage.getItem("achilles-mode")==="test"}catch(e){return location.hash==="#test"}})();
   try{FAST=localStorage.getItem("achilles-test-fast")==="1"}catch(e){}
-  IDB.db=null; A=LS(K("draft"),{})||{}; view="home"; st=0; render(); window.scrollTo(0,0)}
+  IDB.db=null; A=LS(K("draft"),{})||{}; view="home"; st=0; render(); cleanMedia(); window.scrollTo(0,0)}
 /* ---------- JOHNNY PAPAYA ---------- */
 function jBody(){
   return `<g class="jall">
@@ -864,7 +864,7 @@ const RM_DEF={on:false,time:"17:00",meas:true};
 const remind=()=>({...RM_DEF,...(LS(K("remind"),{})||{})});
 function measDueDate(){
   const b=baseline(); if(!b) return null;
-  const last=meas()[0]||hist()[0]; const d=new Date(last.d+"T12:00"); d.setDate(d.getDate()+7); return ymd(d);
+  const last=lastKtw(); const d=new Date(last.d+"T12:00"); d.setDate(d.getDate()+7); return ymd(d);
 }
 const measDueNow=()=>{const d=measDueDate(); return !!d&&today()>=d};
 /* stav pre service worker (ten nevidí localStorage) */
@@ -947,8 +947,16 @@ function bindRemind($){
   };
 }
 /* ---------- RODIČ: PIN ---------- */
+// PIN: PBKDF2-SHA256 so soľou (WebCrypto); starý formát (reťazec ph) sa prijme a pri prvom správnom zadaní prevedie
 const ph=x=>{let h=5381;for(const c of "achilles:"+x)h=((h<<5)+h+c.charCodeAt(0))|0;return String(h)};
 const hasPin=()=>!!LS(K("pin"),null);
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function pbk(pin,salt,it){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:it},k,256))}
+async function pinMake(pin){try{const s0=hex(crypto.getRandomValues(new Uint8Array(16))), it=150000; return {v:2,s:s0,i:it,h:await pbk(pin,s0,it)}}catch(e){return ph(pin)}}
+async function pinCheck(pin,st){if(typeof st==="string") return ph(pin)===st; try{return await pbk(pin,st.s,st.i)===st.h}catch(e){return false}}
+const PIN_TRIES=5;
+const pinLock=()=>{const f=LS(K("pinfail"),{n:0,until:0}); return Math.max(0,(f.until||0)-Date.now())};
 function askPin(cb,title="Potvrdenie rodičom"){
   const pin=LS(K("pin"),null); if(!pin) return cb();
   const m=document.createElement("div"); m.className="modal";
@@ -956,9 +964,18 @@ function askPin(cb,title="Potvrdenie rodičom"){
     <label class="lbl" for="pinIn">PIN</label><input id="pinIn" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
     <p class="hint" id="pinErr" hidden>Nesprávny PIN.</p>
     <div class="nav"><button class="ghost" id="pinNo">Zrušiť</button><button class="primary" id="pinOk">Potvrdiť</button></div></div>`;
-  document.body.appendChild(m); const i=m.querySelector("#pinIn"); i.focus();
-  const ok=()=>{ if(ph(i.value)===pin){m.remove();cb()} else {m.querySelector("#pinErr").hidden=false;i.value="";i.focus()} };
-  m.querySelector("#pinOk").onclick=ok; i.onkeydown=e=>{if(e.key==="Enter")ok(); if(e.key==="Escape")m.remove()};
+  document.body.appendChild(m); const i=m.querySelector("#pinIn"), er=m.querySelector("#pinErr"), okB=m.querySelector("#pinOk"); i.focus();
+  const lockMsg=()=>{const ms=pinLock(); if(!ms) return false; er.textContent=`Veľa nesprávnych pokusov. Skús znova o ${Math.ceil(ms/60000)} min.`; er.hidden=false; i.value=""; return true};
+  lockMsg();
+  let busy=false;
+  const ok=async()=>{ if(busy||lockMsg()) return; busy=true; okB.disabled=true;
+    const good=await pinCheck(i.value,pin); busy=false; okB.disabled=false;
+    if(good){ LSset(K("pinfail"),{n:0,until:0}); if(typeof pin==="string"){const nw=await pinMake(i.value); LSset(K("pin"),nw)} m.remove(); cb(); return }
+    const f=LS(K("pinfail"),{n:0,until:0}); f.n=(f.n||0)+1;
+    if(f.n%PIN_TRIES===0) f.until=Date.now()+Math.min(60,5*2**(f.n/PIN_TRIES-1))*60000;
+    LSset(K("pinfail"),f);
+    if(!lockMsg()){er.textContent=`Nesprávny PIN. Zostáva ${PIN_TRIES-f.n%PIN_TRIES} ${PIN_TRIES-f.n%PIN_TRIES===1?"pokus":"pokusy"} pred dočasným zablokovaním.`;er.hidden=false;i.value="";i.focus()} };
+  okB.onclick=ok; i.onkeydown=e=>{if(e.key==="Enter")ok(); if(e.key==="Escape")m.remove()};
   m.querySelector("#pinNo").onclick=()=>m.remove();
 }
 /* videá v IndexedDB (len v tomto prehliadači) */
@@ -1000,6 +1017,14 @@ async function snapPhoto(meta){
   }catch(e){T.photoFail=(T.photoFail||0)+1}
   finally{if(st) st.getTracks().forEach(t=>t.stop())}
 }
+// médiá neuloženého tréningu a siroty (appka zatvorená počas tréningu) sa mažú
+function dropMedia(){if(T.vid) IDB.del(T.vid); (T.photos||[]).forEach(f=>IDB.del(f.id)); T.vid=null; T.photos=[]}
+async function cleanMedia(){
+  try{const d=await IDB.open(), keys=await new Promise((res,rej)=>{const q=d.transaction("v").objectStore("v").getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});
+    const keep=new Set(); sessions().forEach(x=>{if(x.status==="pending"){if(x.vid) keep.add(x.vid);(x.photos||[]).forEach(f=>keep.add(f.id))}});
+    const busy=view==="train"||view==="done"; if(busy){if(T.vid) keep.add(T.vid);(T.photos||[]).forEach(f=>keep.add(f.id))}
+    keys.filter(k=>!keep.has(k)).forEach(k=>IDB.del(k))}catch(e){}
+}
 function phToast(){try{const d=document.createElement("div");d.className="phtoast";d.textContent="Kontrolná fotka uložená";document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}catch(e){}}
 function newTraining(){
   buildPlan();
@@ -1034,6 +1059,7 @@ function buildPlan(){
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
 const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const sessions=()=>LS(K("sessions"),[]);
+const SESS_MAX=5000; // XP, odznaky a odmeny sa rátajú z celej histórie – nikdy neorezávať pod reálny počet
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const dayDiff=(a,b)=>Math.round((new Date(a+"T12:00")-new Date(b+"T12:00"))/864e5);
 function stats(ss){
@@ -1045,9 +1071,11 @@ function stats(ss){
 }
 function baseline(){const hs=hist(); return hs.length?hs[hs.length-1]:null}
 const meas=()=>LS(K("meas"),[]);
+const lastKtw=()=>{const m=meas()[0], h=hist()[0]; return !m?h:!h?m:(m.d>=h.d?m:h)};
 function gainSeries(){
   const b=baseline(); if(!b) return []; const bv=(b.kl+b.kr)/2;
-  return [...hist().slice(0,-1),...meas()].map(m=>({d:m.d,g:(m.kl+m.kr)/2-bv})).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+  const byD={}; hist().slice(0,-1).forEach(m=>byD[m.d]=m); meas().forEach(m=>byD[m.d]=m); // 1 hodnota na deň, týždenné meranie prepíše skríning z toho istého dňa
+  return Object.values(byD).map(m=>({d:m.d,g:(m.kl+m.kr)/2-bv})).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
 }
 // Zlepšenie sa počíta, až keď ho potvrdia 2 merania po sebe (menšia z dvojice), najlepšia takáto dvojica
 function bestGain(){const s=gainSeries(); let g=0; for(let i=1;i<s.length;i++) g=Math.max(g,Math.min(s[i-1].g,s[i].g)); return Math.round(g*100)/100}
@@ -1136,7 +1164,8 @@ function earned(C){
     if(b[5]){ for(let k=1;k<=bCount(b,C);k++) out.push({id:"b"+b[0]+"#"+k,grp:"b"+b[0],label:`Odznak ${b[1]}`,eur:b[4]}); }
     else if(b[3](C)) out.push({id:"b"+b[0],label:`Odznak ${b[1]}`,eur:b[4]});
   });
-  CM_STEPS.forEach(([v,e])=>{if(C.gain>=v-1e-9) out.push({id:"cm"+v,label:`Zlepšenie +${String(v).replace(".",",")} cm`,eur:e})});
+  const PD=LS(K("paid"),{}); // vyplatená odmena za cm ostáva, aj keby ju nový výpočet zlepšenia už nedal
+  CM_STEPS.forEach(([v,e])=>{if(C.gain>=v-1e-9||PD["cm"+v]) out.push({id:"cm"+v,label:`Zlepšenie +${String(v).replace(".",",")} cm`,eur:e})});
   return out;
 }
 // zoskupí opakované odmeny do jedného riadku
@@ -1239,7 +1268,7 @@ function renderHome(){
    <section class="card hero">
      <div class="herotop"><span class="who">${esc(day)}</span><span class="chips">${measDueNow()?`<span class="chip meas">Dnes meranie s rodičom</span>`:""}${pend?`<span class="chip warn">${pend} ${pend===1?"tréning čaká":"tréningy čakajú"} na schválenie</span>`:""}</span></div>
      ${hero}
-     <div class="q"><span>Týždeň ${W.n}/${WEEK_GOAL}</span><div class="dots">${W.html}</div></div>
+     <div class="q"><span>Týždeň ${W.n}/7 · cieľ ${WEEK_GOAL}${W.n>=WEEK_GOAL?" splnený":""}</span><div class="dots">${W.html}</div></div>
    </section>
 
    <div class="tiles">
@@ -1289,13 +1318,36 @@ function renderHome(){
 }
 
 /* ---------- RODIČOVSKÁ ZÓNA (po PIN) ---------- */
+// Bolesť: 2 posledné tréningy „bolelo“ = zastaviť a k lekárovi; 3 z posledných 5 s bolesťou = sledovať
+function painAlert(){
+  const ss=sessions().filter(s=>s.status!=="rejected"), l5=ss.slice(0,5), n=l5.filter(s=>s.pain==="mild"||s.pain==="hurt").length;
+  if(ss.length>=2&&ss.slice(0,2).every(s=>s.pain==="hurt")) return {lvl:"bad",t:"Posledné 2 tréningy syn ukončil s bolesťou. Prerušte cvičenie a poraďte sa s ortopédom."};
+  if(n>=3) return {lvl:"warn",t:`${n} z posledných ${l5.length} tréningov s bolesťou. Skontrolujte techniku (ťah áno, bolesť nie, bez hupkania) a povedzte to lekárovi.`};
+  return null;
+}
+// Progres: ak sa za ≥ 4 týždne nezlepší o 0,5 cm, upozorní rodiča (dávkovanie appka sama nemení)
+function stallAlert(){
+  const b=baseline(); if(!b) return null;
+  const pts=[{d:b.d,g:0},...gainSeries()], cut=new Date(); cut.setDate(cut.getDate()-28); const cutD=isoD(cut);
+  const ref=pts.filter(p=>p.d<=cutD).pop(); if(!ref) return null;
+  const rec=pts.filter(p=>p.d>ref.d); if(rec.length<2) return null;
+  const now=Math.min(rec[rec.length-1].g,rec[rec.length-2].g), wk=Math.round(dayDiff(rec[rec.length-1].d,ref.d)/7);
+  if(now-ref.g>=0.5) return null;
+  const days=new Set(sessions().filter(okS).filter(s=>s.d>cutD).map(s=>s.d)).size;
+  return {wk,dg:now-ref.g,days,low:days<20};
+}
+function sessRows(ss){
+  const ST={ok:"schválený",pending:"čaká",rejected:"zamietnutý"};
+  return `<div class="tbl"><table><thead><tr><th>Dátum</th><th>Série</th><th>Bolesť</th><th>Stav</th></tr></thead><tbody>${ss.map(x=>`<tr><td>${fmtD(x.d).slice(0,6)}${x.h!=null?` ${x.h}h`:""}</td><td>${x.sets}/${x.of}${x.skip?` <small class="warnc">−${x.skip}</small>`:""}${x.away?` <small class="warnc">${x.away}× preč</small>`:""}</td><td>${({pull:"ťahalo",mild:"mierne",hurt:"bolelo"})[x.pain]||"–"}</td><td>${ST[x.status]||ST.ok}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
 function renderParent(){
   if(!PARENT_OK){view="home";return renderHome()}
   document.getElementById("stepLabel").textContent="Rodič";
   buildPlan();
   const hs=hist(), last=hs[0], ss=sessions(), C=ctx(), ac=access();
   const pend=ss.filter(s=>s.status==="pending"), base=baseline(), MS=meas(), vmode=LS(K("verify"),"auto");
-  const lastM=MS[0]||(base?hs[0]:null), mDue=!lastM||dayDiff(today(),lastM.d)>=7;
+  const lastM=base?lastKtw():null, mDue=!lastM||dayDiff(today(),lastM.d)>=7;
   const PAIN={pull:"ťahalo",mild:"mierne bolelo",hurt:"bolelo"};
   const PAID=LS(K("paid"),{}), E=earned(C), tot=E.reduce((t,x)=>t+x.eur,0), paid=E.filter(x=>PAID[x.id]).reduce((t,x)=>t+x.eur,0);
   el.innerHTML=`
@@ -1320,6 +1372,13 @@ function renderParent(){
        <div class="nav"><button class="ghost small rej" data-id="${x.id}">Zamietnuť</button><button class="primary small apr" data-id="${x.id}">Schváliť</button></div></div>`).join("")}
    </section>`:""}
 
+   ${(()=>{const pa=painAlert(), sa=stallAlert(); if(!pa&&!sa) return "";
+     return `<section class="card"><span class="who">Upozornenia</span>
+       ${pa?`<div class="warnbox${pa.lvl==="bad"?"":" pend"}">${esc(pa.t)}</div>`:""}
+       ${sa?`<div class="warnbox pend">Za posledn${sa.wk>=5?"ých":"é"} ${sa.wk} ${sa.wk>=5?"týždňov":"týždne"} bez zlepšenia o 0,5 cm (zmena ${sa.dg>=0?"+":""}${dec(sa.dg.toFixed(1))} cm). Dochádzka za 28 dní: ${sa.days} dní.</div>
+         <p class="note">${sa.low?"Najprv pravidelnosť: aspoň 5 dní v týždni. Pri menej ako 20 dňoch za mesiac sa zlepšenie nedá čakať.":`Cvičí pravidelne, ale bez zlepšenia. Poraďte sa s ortopédom alebo fyzioterapeutom (úprava cvikov, nočná dlaha).${maxPerDay()<2?" V Pravidlách sú povolené 2 tréningy denne – strečing 2× denne zrýchľuje zlepšenie.":""} Dávkovanie v appke meňte len po porade.`}</p>`:""}
+     </section>`})()}
+
    ${base?`<section class="card">
      <span class="who">Týždenné meranie</span><h2>Koleno k stene</h2>
      <p>Východisko ${fmtD(base.d)}: ľavá ${dec(base.kl)} cm, pravá ${dec(base.kr)} cm (≈ ${degOf((base.kl+base.kr)/2)}°). Potvrdené zlepšenie: <b>${C.gain>0?"+":""}${dec(C.gain.toFixed(1))} cm</b> (priemer oboch nôh).</p>
@@ -1336,6 +1395,13 @@ function renderParent(){
      <div class="sides">${[["L","Ľavá"],["R","Pravá"]].map(([x,l])=>`<div class="side"><b>${l}</b>${[1,2,3].map(k=>`<div class="num n3"><input id="m${x}${k}" type="number" inputmode="decimal" min="0" max="25" step="0.1" aria-label="${l} noha, meranie ${k}, cm"><span>cm</span></div>`).join("")}</div>`).join("")}</div>
      <p class="hint" id="mErr" hidden>Zadaj 3 merania pre každú nohu.</p>
      <div class="nav"><button class="${mDue?"primary":"ghost"}" id="mSave">Uložiť meranie</button></div>
+   </section>`:""}
+
+   ${ss.length?`<section class="card">
+     <span class="who">História</span><h2>Posledné tréningy</h2>
+     ${sessRows(ss.slice(0,10))}
+     ${ss.length>10?`<details class="set"><summary>Ďalšie (${Math.min(ss.length,60)-10})</summary>${sessRows(ss.slice(10,60))}</details>`:""}
+     <p class="note">−N = preskočené série, preč = odchod z appky počas tréningu. Súhrn po týždňoch je v Správe pre lekára.</p>
    </section>`:""}
 
    <section class="card">
@@ -1402,14 +1468,15 @@ function renderParent(){
     const l=r1(median(VL)), rr=r1(median(VR));
     const spread=Math.max(Math.max(...VL)-Math.min(...VL),Math.max(...VR)-Math.min(...VR));
     if(spread>1.5&&$("mSave").dataset.sp!=="1"){$("mErr").textContent=`Tri merania jednej nohy sa líšia o ${dec(spread.toFixed(1))} cm. Skús zmerať znova, alebo stlač tlačidlo ešte raz a uložia sa takto.`;$("mErr").hidden=false;$("mSave").dataset.sp="1";return}
-    const prev=MS[0]||hs[0], jump=prev?(l+rr)/2-(prev.kl+prev.kr)/2:0;
+    const prev=lastKtw(), jump=prev?(l+rr)/2-(prev.kl+prev.kr)/2:0;
     if(Math.abs(jump)>3&&$("mSave").dataset.ok!=="1"){$("mErr").textContent=`Zmena ${jump>0?"+":""}${dec(jump.toFixed(1))} cm oproti poslednému meraniu je nezvyčajne veľká. Skontroluj hodnoty a ak sú správne, stlač tlačidlo znova.`;$("mErr").hidden=false;$("mSave").dataset.ok="1";$("mSave").textContent="Áno, hodnoty sú správne";return}
     const M2=meas(); if(M2[0]&&M2[0].d===today()) M2.shift(); M2.unshift({d:today(),kl:l,kr:rr,raw:{L:VL,R:VR}}); LSset(K("meas"),M2.slice(0,200)); LSset(K("height"),Math.round(hh)); render()};
+  if($("mSave")) el.querySelectorAll(".sides input,#mH").forEach(i=>i.addEventListener("input",()=>{const b=$("mSave"); delete b.dataset.sp; delete b.dataset.ok; b.textContent="Uložiť meranie"; $("mErr").hidden=true}));
   el.querySelectorAll(".pay").forEach(b=>b.onclick=()=>{const P2=LS(K("paid"),{}); b.dataset.id.split(",").forEach(i=>P2[i]=today()); LSset(K("paid"),P2); render()});
   $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
   $("report").onclick=openReport;
   bindRemind($);
-  $("pinSet").onclick=()=>{const v=$("pinNew").value; if(!/^\d{4}$/.test(v)){$("pinNewErr").hidden=false;return} LSset(K("pin"),ph(v)); render()};
+  $("pinSet").onclick=async()=>{const v=$("pinNew").value; if(!/^\d{4}$/.test(v)){$("pinNewErr").hidden=false;return} LSset(K("pin"),await pinMake(v)); LSset(K("pinfail"),{n:0,until:0}); render()};
   el.querySelectorAll("input[name=maxday]").forEach(i=>i.onchange=()=>{LSset(K("maxday"),+i.value);render()});
   el.querySelectorAll("input[name=phn]").forEach(i=>i.onchange=()=>{const n=+i.value; LSset(K("photo"),n?{on:true,n}:{on:false,n:2}); render()});
   el.querySelectorAll("input[name=vmode]").forEach(i=>i.onchange=()=>{LSset(K("verify"),i.value);render()});
@@ -1427,7 +1494,7 @@ function renderParent(){
       LSset(K("meas"),[{d:k(0),kl:r1(b2.kl+1.1),kr:r1(b2.kr+1)},{d:k(7),kl:r1(b2.kl+1),kr:r1(b2.kr+1.1)},{d:k(14),kl:r1(b2.kl+.4),kr:r1(b2.kr+.5)}]); render()};
     $("tAnim").onclick=openPlayer;
     $("tFast").onchange=()=>{FAST=$("tFast").checked;try{localStorage.setItem("achilles-test-fast",FAST?"1":"0")}catch(e){}};
-    $("tClear").onclick=()=>{try{["draft","hist","sessions","docok","reward","paid","pin","verify","meas","introSeen","maxday","height","remind","bgsync","photo"].forEach(k=>localStorage.removeItem("achilles-test-"+k))}catch(e){} A={}; PARENT_OK=false; go("home")};
+    $("tClear").onclick=()=>{try{["draft","hist","sessions","docok","reward","paid","pin","verify","meas","introSeen","maxday","height","remind","bgsync","photo","pinfail"].forEach(k=>localStorage.removeItem("achilles-test-"+k))}catch(e){} A={}; PARENT_OK=false; go("home")};
     $("tExit").onclick=()=>{try{localStorage.removeItem("achilles-mode")}catch(e){} try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""} PARENT_OK=false; reload()};
   }
 }
@@ -1564,7 +1631,7 @@ function onTick(){
     else if(T.phase==="work"){clearInterval(tick);endWork()}
   }
 }
-function endWork(){beep(990,350); T.done=(T.done||0)+1; if(T.i>=PLAN.length-1) return finish(); T.i++; prep()}
+function endWork(counted=true){beep(990,350); if(counted) T.done=(T.done||0)+1; else T.skipped=(T.skipped||0)+1; if(T.i>=PLAN.length-1) return finish(); T.i++; prep()}
 document.addEventListener("visibilitychange",()=>{
   if(view!=="train") return;
   if(document.hidden){
@@ -1584,7 +1651,8 @@ function clockSvg(){
    <circle class="prog" cx="110" cy="110" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 110 110)"/>
    <text class="n${hot?" hot":""}" x="110" y="124" text-anchor="middle">${T.phase==="ready"?PR():T.left}</text><text class="l" x="110" y="156" text-anchor="middle">${lab}</text></svg>`;
 }
-function updateClock(){const c=document.getElementById("clock"); if(c) c.innerHTML=clockSvg()}
+function updateClock(){const c=document.getElementById("clock"); if(c) c.innerHTML=clockSvg();
+  const b=document.getElementById("skip"); if(b&&T.phase==="work") b.textContent=T.left<=D(EX[PLAN[T.i].ei])*.2?"Ďalej":"Preskočiť (nezaráta sa)"}
 
 function renderTrain(){
   const p=PLAN[T.i], ex=EX[p.ei];
@@ -1603,7 +1671,7 @@ function renderTrain(){
   const btns=T.phase==="ready"?`<button class="primary" id="go">Štart</button>`
     :T.phase==="verify"?`<button class="ghost small" id="noVid">Video sa nedá nahrať</button>`
     :manual?`<button class="primary" id="doneReps" ${mLeft>0?"disabled":""}>${mLeft>0?`Hotovo (o ${Math.ceil(mLeft/1000)} s)`:"Hotovo"}</button>`
-    :`<button class="ghost small" id="pause">${T.run?"Pauza":"Pokračovať"}</button><button class="primary" id="skip">${T.phase==="prep"?"Začať hneď":"Preskočiť"}</button>`;
+    :`<button class="ghost small" id="pause">${T.run?"Pauza":"Pokračovať"}</button><button class="primary" id="skip">${T.phase==="prep"?"Začať hneď":T.left<=D(ex)*.2?"Ďalej":"Preskočiť (nezaráta sa)"}</button>`;
   const vNote=VOICE&&"speechSynthesis" in window&&!(skVoice||pickVoice())?`<p class="note">Zariadenie nemá slovenský hlas, pokyny sa nečítajú nahlas.</p>`:"";
   try{updateJohnny()}catch(e){}
   el.innerHTML=`<section class="card">
@@ -1621,7 +1689,7 @@ function renderTrain(){
     <div class="nav"><button class="ghost small" id="vtog">${VOICE?"Hlas: zap.":"Hlas: vyp."}</button><button class="ghost small" id="quit">Ukončiť tréning</button></div>
   </section>`;
   const $=id=>document.getElementById(id);
-  if($("go")) $("go").onclick=async()=>{lock(true);beep(440,1); if(photoCfg().on&&camOK!==true) await camPermission(); prep()};
+  if($("go")) $("go").onclick=async()=>{lock(true);T.h0=new Date().getHours();beep(440,1); if(photoCfg().on&&camOK!==true) await camPermission(); prep()};
   if($("pause")) $("pause").onclick=()=>{
     if(T.run){T.run=false;T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));hush();T.spoken=true}
     else {T.run=true;T.awayMsg=false;T.end=Date.now()+T.left*1000;lock(true)}
@@ -1629,17 +1697,18 @@ function renderTrain(){
   if($("vidIn")) $("vidIn").onchange=e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; $("vidSt").textContent="Ukladám video…";
     const id="v"+Date.now(); IDB.put(id,f).then(()=>{T.vid=id;T.vidDone=true;prep()}).catch(()=>{T.novid=true;T.vidDone=true;prep()})};
   if($("noVid")) $("noVid").onclick=()=>{T.novid=true;T.vidDone=true;prep()};
-  if($("skip")) $("skip").onclick=()=>{clearInterval(tick);hush(); if(T.phase==="prep") work(); else endWork()};
+  if($("skip")) $("skip").onclick=()=>{clearInterval(tick);hush(); if(T.phase==="prep") return work();
+    const ex2=EX[PLAN[T.i].ei], left2=T.run?Math.max(0,(T.end-Date.now())/1000):T.left; endWork(left2<=D(ex2)*.2)};
   if($("doneReps")) $("doneReps").onclick=()=>{if(Date.now()-(T.mStart||0)>=MINMS) endWork()};
   $("vtog").onclick=()=>{VOICE=!VOICE;try{localStorage.setItem("achilles-voice",VOICE?"1":"0")}catch(e){} if(!VOICE){hush();T.spoken=true} renderTrain()};
-  $("quit").onclick=()=>{clearInterval(tick);T.run=false;hush();lock(false); if((T.done||0)>=PLAN.length/2) go("done"); else go("home")};
+  $("quit").onclick=()=>{clearInterval(tick);T.run=false;hush();lock(false); if((T.done||0)>=PLAN.length/2) go("done"); else {dropMedia(); go("home")}};
 }
 
 function renderDone(){
   document.getElementById("stepLabel").textContent="Hotovo";
   const done=T.done||0, all=PLAN.length;
   el.innerHTML=`<section class="card">
-    <span class="who">Tréning dokončený</span><h1>${done>=all?"Všetky série hotové":`${done}/${all} sérií`}</h1>
+    <span class="who">Tréning dokončený</span><h1>${done>=all?"Všetky série hotové":`${done}/${all} sérií`}</h1>${T.skipped?`<p class="note">Preskočené série: ${T.skipped}. Do XP a odmeny za celý tréning sa nerátajú.</p>`:""}
     <div class="q"><span>Ako to bolo?</span><div class="opts" role="radiogroup">${[["pull","Ťahalo, bez bolesti"],["mild","Mierne bolelo"],["hurt","Bolelo, musel som prestať"]].map(([v,l])=>`<label><input type="radio" id="tp-${v}" name="tpain" value="${v}"><span>${esc(l)}</span></label>`).join("")}</div></div>
     <p class="hint" id="hint" hidden>Vyber jednu možnosť.</p>
     <div class="nav"><button class="primary" id="saveS">Uložiť</button></div>
@@ -1648,7 +1717,7 @@ function renderDone(){
   document.getElementById("saveS").onclick=()=>{
     if(!TP){document.getElementById("hint").hidden=false;return}
     const pending=T.check>=0||photoCfg().on, dupDay=todayCount()>=maxPerDay();
-    const before=ctx(true), ss=sessions(); ss.unshift({id:Date.now(),d:today(),h:new Date().getHours(),sets:done,of:all,pain:TP,status:pending?"pending":"ok",vid:T.vid||null,novid:!!T.novid,away:T.away||0,photos:T.photos||[],photoFail:T.photoFail||0,photoPlan:photoCfg().on?(T.photoAt||[]).filter(x=>Number.isInteger(x)).length:0}); LSset(K("sessions"),ss.slice(0,400));
+    const before=ctx(true), ss=sessions(); ss.unshift({id:Date.now(),d:today(),h:T.h0??new Date().getHours(),sets:done,of:all,skip:T.skipped||0,pain:TP,status:pending?"pending":"ok",vid:T.vid||null,novid:!!T.novid,away:T.away||0,photos:T.photos||[],photoFail:T.photoFail||0,photoPlan:photoCfg().on?(T.photoAt||[]).filter(x=>Number.isInteger(x)).length:0}); LSset(K("sessions"),ss.slice(0,SESS_MAX));
     const after=ctx(true);
     const r0=rankOf(before.xp), r1=rankOf(after.xp), newB=BADGES.filter(b=>b[3](after)&&!b[3](before));
     GAIN={xp:after.xp-before.xp,lvUp:r1>r0,newB:newB.filter(b=>!b[5]),eur:sumEur(earned(after))-sumEur(earned(before)),full:after.full>before.full&&before.full<FULL_MAX,dup:dupDay,pending};
@@ -1657,5 +1726,6 @@ function renderDone(){
 }
 
 render();
+cleanMedia();
 </script>
-<script>window.APP_VER="2026-12-12-2";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>
+<script>window.APP_VER="2026-12-12-5";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>

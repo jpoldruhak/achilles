@@ -2,7 +2,7 @@
 
 ## Účel a používatelia
 - **Syn (11 r.)**: robí skríning a denný tréning, vidí postup, ranky, odznaky a zarobené eurá.
-- **Rodič (Jan)**: meria, schvaľuje tréningy (video/fotky), vypláca odmeny, nastavuje pravidlá. Všetko za 4-miestnym PIN.
+- **Rodič (Jan)**: meria, schvaľuje tréningy (video/fotky), vypláca odmeny, nastavuje pravidlá. Všetko za 4-miestnym PIN (po 5 zlých pokusoch blokovanie 5 min, ďalej 10, 20, 40, max 60 min).
 - Jedno zariadenie (synov telefón). Rodič pracuje na tom istom telefóne.
 
 ## Obrazovky (`view`)
@@ -13,7 +13,7 @@
 | `train` | Tréning: banner strany (Ľ modrá / P purpurová / 2 obe), ilustrácia, kruhový časovač, hlas, kontrolné video/fotky |
 | `done` | „Ako to bolo?“ (ťahalo / mierne bolelo / bolelo) |
 | `gain` | Výsledok: +XP, +€, nový rank, nové odznaky |
-| `parent` | Rodičovská zóna (po PIN): schvaľovanie, týždenné meranie, vyplácanie, skríning, správa pre lekára, pripomienky, pravidlá, záloha, testovací režim |
+| `parent` | Rodičovská zóna (po PIN): schvaľovanie, upozornenia (bolesť, stagnácia), týždenné meranie, posledné tréningy, vyplácanie, skríning, správa pre lekára, pripomienky, pravidlá, záloha, testovací režim |
 
 Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), prehrávač animácií (úvod 8 scén, „Čo hrozí“ 6 scén) so slovenským TTS, hudbou a titulkami, PIN modal.
 
@@ -39,13 +39,15 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 - 19 sérií (17 bez schodu), cca 12 min. Pred každou sériou 10 s príprava, posledných 10 s cviku odpočet hlasom.
 - Hlas (Web Speech API, slovenský hlas telefónu): pri prvej sérii cviku názov + inštrukcia + strana, pri ďalších len strana. Vypínateľné.
 - Odchod z appky (visibilitychange) pozastaví časovač a zaráta sa do „odišiel z appky“.
+- „Preskočiť“ počas cviku: séria sa zaráta len ak ostáva ≤ 20 % času (tlačidlo sa zmení na „Ďalej“), inak sa zapíše ako preskočená (`skip`) a nepočíta sa do XP ani do celého tréningu. Hodina tréningu (`h`) = čas štartu.
 - Wake Lock počas tréningu. Ukončenie po ≥ polovici sérií sa uloží ako čiastočný tréning.
 
 ## Overovanie
 - **Kontrolné video**: 1 náhodná séria s časovačom, systémová kamera (`input capture=user`), uloženie do IndexedDB. Režim: prvých 14 dní (predvolené) / vždy / vypnuté.
 - **Kontrolné fotky**: 0–3 (predvolené 2) náhodné série s časovačom, predná kamera (getUserMedia) v náhodnom momente 30–70 % série, 480 px JPEG. Syn vidí upozornenie pred štartom.
 - Pri zapnutom videu alebo fotkách tréning čaká na schválenie; XP/€/série sa počítajú len zo schválených. Po rozhodnutí sa médiá zmažú.
-- 2 bolestivé tréningy po sebe → výzva prerušiť a ísť k ortopédovi.
+- 2 bolestivé tréningy po sebe → výzva prerušiť a ísť k ortopédovi (syn aj rodič). 3 z posledných 5 s bolesťou (mierne/bolelo) → upozornenie pre rodiča.
+- Médiá neuloženého tréningu (ukončený pod polovicou) sa hneď zmažú; pri štarte appky sa zmažú všetky médiá, ktoré nepatria čakajúcemu tréningu.
 
 ## Motivácia a odmeny (spolu 1 000 €)
 - **XP**: 5 za sériu, +50 za celý tréning, +5 × dni v rade (max 50) raz denne. Do XP sa počíta max `maxday` tréningov denne (1/2/3, predvolené 2).
@@ -56,7 +58,9 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 - Vyplácanie: rodič označí položky „Vyplatiť“ (opakované sa zoskupujú do 1 riadku).
 
 ## Týždenné meranie
-- 3 merania na nohu + výška, medián. Rozptyl > 1,5 cm → výzva zopakovať. Skok > 3 cm oproti poslednému → druhé potvrdenie. Na rade 7 dní po poslednom meraní.
+- 3 merania na nohu + výška, medián. Rozptyl > 1,5 cm → výzva zopakovať. Skok > 3 cm oproti poslednému → druhé potvrdenie (po úprave hodnôt sa varovania resetujú). Na rade 7 dní po najnovšom meraní alebo skríningu.
+- Do zlepšenia ide 1 hodnota na deň (týždenné meranie má prednosť pred skríningom z toho istého dňa), aby sa 2 záznamy z jedného dňa nerátali ako 2 potvrdenia.
+- Stagnácia: ak oproti stavu spred ≥ 28 dní 2 posledné merania neukážu zlepšenie o 0,5 cm, rodič dostane upozornenie s dochádzkou za 28 dní (pod 20 dní → najprv pravidelnosť; inak poradiť sa s ortopédom). Dávkovanie appka sama nemení.
 
 ## Správa pre lekára
 - Rodičovská zóna → Skríning → „Správa pre lekára (PDF)“. Otvorí tlačovú stránku (`#rpt`, vždy svetlá) a cez systémovú tlač Chrome sa uloží ako PDF (A4). Bez knižníc, offline, nič sa neodosiela.
@@ -68,6 +72,6 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 - V appke: štítok „Dnes meranie s rodičom“, Johnny.
 
 ## Dáta (všetko lokálne)
-- localStorage `achilles-<kľúč>` (test: `achilles-test-<kľúč>`): `draft` (rozpracovaný skríning), `hist` (skríningy, najnovší prvý: d, level, kl, kr, hp), `sessions` (tréningy: id, d, h, sets, of, pain, status ok/pending/rejected, vid, novid, away, photos[], photoFail, photoPlan), `meas` (d, kl, kr, raw), `paid` (id položky → dátum), `pin` (hash), `verify`, `photo`, `maxday`, `height`, `remind`, `bgsync`, `docok`, `introSeen`; mimo prefixu: `achilles-mode`, `achilles-test-fast`, `achilles-voice`.
+- localStorage `achilles-<kľúč>` (test: `achilles-test-<kľúč>`): `draft` (rozpracovaný skríning), `hist` (skríningy, max 200, najnovší prvý: d, level, kl, kr, hp), `sessions` (tréningy, max 5 000: id, d, h, sets, of, skip, pain, status ok/pending/rejected, vid, novid, away, photos[], photoFail, photoPlan), `meas` (d, kl, kr, raw), `paid` (id položky → dátum), `pin` ({v:2,s,i,h} PBKDF2-SHA256; starý reťazcový hash sa prevedie pri prvom správnom zadaní), `pinfail` (zlé pokusy, blokovanie), `verify`, `photo`, `maxday`, `height`, `remind`, `bgsync`, `docok`, `introSeen`; mimo prefixu: `achilles-mode`, `achilles-test-fast`, `achilles-voice`.
 - IndexedDB `achilles` / `achilles-test`, store `v`: videá (`v…`) a fotky (`p…`). IndexedDB `achilles-sw`, store `s`: `state` a `flags` pre pripomienky v service workeri.
 - Záloha: JSON export/import v Rodičovskej zóne (bez médií).
