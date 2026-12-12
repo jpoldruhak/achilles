@@ -1,0 +1,68 @@
+# SPEC – Achilles (stav k verzii 2026-11-04-4)
+
+## Účel a používatelia
+- **Syn (11 r.)**: robí skríning a denný tréning, vidí postup, ranky, odznaky a zarobené eurá.
+- **Rodič (Jan)**: meria, schvaľuje tréningy (video/fotky), vypláca odmeny, nastavuje pravidlá. Všetko za 4-miestnym PIN.
+- Jedno zariadenie (synov telefón). Rodič pracuje na tom istom telefóne.
+
+## Obrazovky (`view`)
+| view | obsah |
+|---|---|
+| `home` | Prehľad pre syna: dnešný tréning (CTA), týždeň 5/7, dlaždice (dni v rade, tréningy, potvrdené cm), rank s kruhom, peniaze + 3 najbližšie odmeny, graf koleno k stene, odznaky, odkazy (úvod, „Čo hrozí“, Rodičovská zóna) |
+| `screen` | Skríning v 7 krokoch (`STEPS`): úvod, dotazník, chôdza po pätách, drep, špička k holeni, koleno k stene, výsledok |
+| `train` | Tréning: banner strany (Ľ modrá / P purpurová / 2 obe), ilustrácia, kruhový časovač, hlas, kontrolné video/fotky |
+| `done` | „Ako to bolo?“ (ťahalo / mierne bolelo / bolelo) |
+| `gain` | Výsledok: +XP, +€, nový rank, nové odznaky |
+| `parent` | Rodičovská zóna (po PIN): schvaľovanie, týždenné meranie, vyplácanie, skríning, pripomienky, pravidlá, záloha, testovací režim |
+
+Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), prehrávač animácií (úvod 8 scén, „Čo hrozí“ 6 scén) so slovenským TTS, hudbou a titulkami, PIN modal.
+
+## Skríning
+- Dotazník 12 otázok, testy: chôdza po pätách 20 krokov, hlboký drep 10 s, špička k holeni (vystreté/pokrčené koleno, ľavá/pravá, 4 stupne), koleno k stene (výška + 3 merania na nohu → medián).
+- **Červená** (stačí 1): jednostranná chôdza po špičkách (len ak po špičkách chodí), neskorý začiatok, zhoršovanie, bolesť v pokoji/noci, vysoká klenba/skrčené prsty, slabosť (beh/skoky/schody), oneskorený vývin, rozdiel strán ≥ 2 stupne škály, rozdiel koleno k stene ≥ 3 cm. → tréning zamknutý, kým rodič nepotvrdí „lekár povolil“ (nový červený výsledok povolenie zruší).
+- **Oranžová**: časté chodenie po špičkách, chôdza po pätách alebo drep nezvládnutý, vystreté koleno ≤ 90°, pokrčené < 90°, koleno k stene pod limitom.
+- **Zelená**: inak; tréning voliteľný.
+- Pásma koleno k stene podľa výšky H: obmedzené pod `9·H/175` cm, norma od `10·H/175` cm (146 cm → 7,5 / 8,3 cm).
+- Odhad uhla holene: `d = 0,246H·sinθ + 0,03H·cosθ − 0,114H` (≈ 2,1° na 1 cm pri 145 cm).
+- Poznámky: Severova choroba pri bolesti päty, rastový skok, typ skrátenia (gastrocnemius vs. celá šľacha). Pri bolesti päty sa vynechá cvik „Päty zo schodu“.
+- Pri oranžovej/červenej sekcia + animácia „Čo hrozí, ak sa to nerieši“.
+
+## Tréning (`EX`, poradie)
+| cvik | dávka | poznámka |
+|---|---|---|
+| Chôdza po pätách | 2 × 20 krokov | rozcvička, tlačidlo Hotovo až po 15 s |
+| Lýtko pri stene (vystreté koleno) | 3 × 30 s / noha | hlásenie „… noha vzadu“ |
+| Achilovka pri stene (pokrčené koleno) | 3 × 30 s / noha | hlásenie „… noha vzadu“ |
+| Päty zo schodu | 2 × 30 s | vynechané pri bolesti päty (`heelLoad`) |
+| Drep s pätami dole | 3 × 20 s | |
+
+- 19 sérií (17 bez schodu), cca 12 min. Pred každou sériou 10 s príprava, posledných 10 s cviku odpočet hlasom.
+- Hlas (Web Speech API, slovenský hlas telefónu): pri prvej sérii cviku názov + inštrukcia + strana, pri ďalších len strana. Vypínateľné.
+- Odchod z appky (visibilitychange) pozastaví časovač a zaráta sa do „odišiel z appky“.
+- Wake Lock počas tréningu. Ukončenie po ≥ polovici sérií sa uloží ako čiastočný tréning.
+
+## Overovanie
+- **Kontrolné video**: 1 náhodná séria s časovačom, systémová kamera (`input capture=user`), uloženie do IndexedDB. Režim: prvých 14 dní (predvolené) / vždy / vypnuté.
+- **Kontrolné fotky**: 0–3 (predvolené 2) náhodné série s časovačom, predná kamera (getUserMedia) v náhodnom momente 30–70 % série, 480 px JPEG. Syn vidí upozornenie pred štartom.
+- Pri zapnutom videu alebo fotkách tréning čaká na schválenie; XP/€/série sa počítajú len zo schválených. Po rozhodnutí sa médiá zmažú.
+- 2 bolestivé tréningy po sebe → výzva prerušiť a ísť k ortopédovi.
+
+## Motivácia a odmeny (spolu 1 000 €)
+- **XP**: 5 za sériu, +50 za celý tréning, +5 × dni v rade (max 50) raz denne. Do XP sa počíta max `maxday` tréningov denne (1/2/3, predvolené 2).
+- **Ranky (250 €)**: Rookie 0 · Starter 540 XP/3 € · Challenger 1260/7 · Contender 2160/12 · Semi-Pro 3600/18 · Pro 5400/25 · All-Star 7560/30 · Elite 10080/40 · Champion 13500/55 · Legend 18000/60.
+- **Jednorazové odznaky (150 €)**: Prvý krok 1, Ranné vtáča (pred 8:00) 1, 3/7/14/30 dní v rade 2/5/10/25, 10/25/50/75/100 tréningov 3/8/15/30/50.
+- **Bez skratiek (100 €)**: 1 € za každý celý schválený tréning v dennom limite, max 100×.
+- **Zlepšenie koleno k stene (500 €)**: +0,5/1/1,5/2/2,5/3/3,5/4 cm = 20/30/40/60/70/80/100/100 €. Zlepšenie = priemer oboch nôh oproti 1. skríningu, platí až keď ho potvrdia 2 merania po sebe (berie sa menšia hodnota).
+- Vyplácanie: rodič označí položky „Vyplatiť“ (opakované sa zoskupujú do 1 riadku).
+
+## Týždenné meranie
+- 3 merania na nohu + výška, medián. Rozptyl > 1,5 cm → výzva zopakovať. Skok > 3 cm oproti poslednému → druhé potvrdenie. Na rade 7 dní po poslednom meraní.
+
+## Pripomienky
+- Čas (predvolené 17:00), voliteľne aj meranie. Systémové notifikácie cez service worker: presne v čase, kým appka žije; pri zavretej appke Periodic Background Sync (min. 3 h, rozhoduje Chrome). Najspoľahlivejšie: odkazy na opakované udalosti v Google Kalendári.
+- V appke: štítok „Dnes meranie s rodičom“, Johnny.
+
+## Dáta (všetko lokálne)
+- localStorage `achilles-<kľúč>` (test: `achilles-test-<kľúč>`): `draft` (rozpracovaný skríning), `hist` (skríningy, najnovší prvý: d, level, kl, kr, hp), `sessions` (tréningy: id, d, h, sets, of, pain, status ok/pending/rejected, vid, novid, away, photos[], photoFail, photoPlan), `meas` (d, kl, kr, raw), `paid` (id položky → dátum), `pin` (hash), `verify`, `photo`, `maxday`, `height`, `remind`, `bgsync`, `docok`, `introSeen`; mimo prefixu: `achilles-mode`, `achilles-test-fast`, `achilles-voice`.
+- IndexedDB `achilles` / `achilles-test`, store `v`: videá (`v…`) a fotky (`p…`). IndexedDB `achilles-sw`, store `s`: `state` a `flags` pre pripomienky v service workeri.
+- Záloha: JSON export/import v Rodičovskej zóne (bez médií).

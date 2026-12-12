@@ -1,0 +1,19 @@
+# DECISIONS
+
+| Dátum | Rozhodnutie | Dôvod |
+|---|---|---|
+| 2026-11-03 | PWA v 1 súbore, vanilla JS, bez frameworku a servera | osobný nástroj na mobil, offline, Janov štandard |
+| 2026-11-03 | Skríning s 3 výsledkami (zelená/oranžová/červená), nie diagnóza | appka nevie diagnostikovať; varovné znaky → najprv lekár |
+| 2026-11-03 | Cieľový vek 11 r.: športový vzhľad, prahy dospievajúcich, otázky na rast, Severovu chorobu, klenbu | pôvodná verzia bola pre malé dieťa |
+| 2026-11-03 | Hlas cez TTS telefónu (Web Speech), nie nahrávky | Jan si nastaví slovenský hlas v telefóne; bez služieb tretích strán |
+| 2026-11-03 | Maskot Johnny Papaya = originálny dizajn | Johnny Bravo je chránená postava Cartoon Network |
+| 2026-11-03 | Odmeny v eurách, max 1 000 €, polovica viazaná na reálne zlepšenie v cm | dochádzka sa dá predstierať, zlepšenie nie |
+| 2026-11-03 | Zlepšenie po 0,5 cm, potvrdené 2 meraniami, 3 merania/nohu (medián), normy podľa výšky | chyba merania ±0,63–0,70 cm, MDC ~1,8 cm; bez toho by šum vyplácal odmeny (simulácia: 43 % šanca na +1 cm za pol roka) |
+| 2026-11-03 | Kontrolné video + pauza mimo appky + PIN | overenie, že syn naozaj cvičí; gyroskop/senzory odložené |
+| 2026-11-04 | Viac tréningov denne povolených, limit do XP 2 (nastaviteľné 1–3) | Jan chce; strečing 2× denne má zmysel, viac nie |
+| 2026-11-04 | Opakovaná odmena 1 € za celý tréning (max 100×), jednorazové odznaky znížené na 150 € | odmena za každý tréning pri zachovaní súčtu 1 000 € a minima 1 € |
+| 2026-11-04 | Náhodné fotky z prednej kamery, syn o nich vie | Jan chce overenie; transparentnosť voči dieťaťu |
+| 2026-11-04 | Rodičovská zóna celá za PIN, synov prehľad len na čítanie | dieťa nesmie meniť peniaze ani pravidlá |
+| 2026-11-04 | Service worker network-first pre index.html + auto-reload | stará verzia v telefóne sa neaktualizovala |
+| 2026-11-05 | Hosting GitHub Pages (jpoldruhak/achilles) namiesto localhost cez adb | adb cez Wi-Fi na Poco F5 nespoľahlivé; Pages = automatické aktualizácie |
+| 2026-12-12 | Zdroj v `src/`, zostavenie `tools/build.py`, test `tools/smoke_test.py` | presun do Claude Code; build je reprodukovateľný (overené byte-po-byte s nasadenou verziou) |

@@ -1,0 +1,30 @@
+# PLAN – ďalší vývoj
+
+## 0. Overiť hneď po presune
+- [ ] GitHub Pages zapnuté (Settings → Pages → main, /) a `https://jpoldruhak.github.io/achilles/` sa načíta
+- [ ] V telefóne nainštalovaná verzia z GitHub Pages; v Rodičovskej zóne verzia `2026-11-04-4` alebo novšia
+- [ ] `python tools/build.py` a `python tools/smoke_test.py` prejdú na Janovom PC
+
+## 1. Otvorené rozhodnutia pre Jana (pýtať sa)
+- **Synchronizácia rodič ↔ syn**: dnes všetko len v synovom telefóne, rodič schvaľuje na jeho telefóne. Možnosti: (a) FastAPI + SQLite na `impiqvps` s prihlásením rodiča (odporúčané, zdravotné dáta ostanú na Janovom serveri); (b) ponechať 1 zariadenie.
+- **Zálohy**: automatická záloha na server alebo ostať pri ručnom JSON exporte.
+- **Názov**: Achilles vs. pôvodný pracovný názov Pätička.
+
+## 2. Funkcie (poradie)
+- [ ] Export PDF pre ortopéda: skríning, vývoj koleno k stene v cm a °, dochádzka, bolesť po tréningoch
+- [ ] Progresia dávky: ak sa koleno k stene 4–6 týždňov nezlepší o ≥ 0,5 cm, ponúknuť strečing 2× denne / upozorniť na kontrolu u lekára (nočná dlaha)
+- [ ] Cviky predpísané fyzioterapeutom: editor cvikov v Rodičovskej zóne (názov, séria, čas, strany, ilustrácia/foto)
+- [ ] Meranie uhla gyroskopom (DeviceOrientation, telefón na holeni) ako doplnok k cm
+- [ ] Bezpečnejší PIN: PBKDF2/WebCrypto namiesto jednoduchého hashu, blokovanie po 5 pokusoch
+- [ ] História tréningov pre rodiča (kalendár, bolesť, odchody z appky)
+
+## 3. Technický dlh
+- [ ] `src/app.html` má ~136 kB a ~1 600 riadkov v jednom bloku – rozdeliť na moduly (src/js/*.js) a build ich spojí; bez frameworku
+- [ ] Písma ako base64 (~186 kB) – zvážiť samostatné woff2 súbory v cache SW
+- [ ] Download zálohy cez `<a download>` funguje len v nainštalovanej appke – ok, len zdokumentovať v UI
+- [ ] Pripomienky pri zavretej appke závisia od Periodic Background Sync (Chrome rozhoduje o frekvencii, Xiaomi obmedzuje pozadie) – pri serveri (bod 1a) prejsť na Web Push
+
+## Známe limity
+- Dáta zo starej localhost:8080 inštalácie sa do GitHub Pages verzie neprenesú (iný origin). Prenos len cez JSON zálohu.
+- Vymazanie údajov stránky v Chrome zmaže všetko vrátane odmien.
+- PIN a pravidlá sú len na klientovi – chránia pred bežným dieťaťom, nie pred niekým s DevTools.

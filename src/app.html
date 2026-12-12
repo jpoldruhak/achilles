@@ -1,0 +1,1597 @@
+<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d131c"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Achilles skríning</title>
+<!--@FONTS-->
+<style>
+/* Layout: športový tracker, jeden stĺpec, kroky ako "levely", výrazné čísla a meracie stupnice */
+:root{
+  --bg:#e9edf2; --surface:#ffffff; --ink:#111827; --muted:#566173; --line:#cfd6e0;
+  --accent:#0b63e5; --accent-ink:#ffffff; --accent-soft:#dce8fc; --papaya:#f6893b; --papaya-dark:#c95c12; --papaya-light:#ffd0a6; --leaf:#2f9e55; --j-ink:#1f1a17; --left:#0b63e5; --right:#c2185b; --on-side:#ffffff;
+  --ok:#11845b; --ok-soft:#d6f1e5; --warn:#b85f00; --warn-soft:#fbe8cf; --bad:#c42b37; --bad-soft:#f8dadd;
+  --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Saira",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d131c; --surface:#161e2b; --ink:#e8edf4; --muted:#93a0b4; --line:#2a3546;
+  --accent:#4d94ff; --accent-ink:#0d131c; --accent-soft:#16294a; --left:#4d94ff; --right:#ff6fb5; --on-side:#0d131c;
+  --ok:#3fd394; --ok-soft:#10301f; --warn:#ffad4d; --warn-soft:#3a2810; --bad:#ff6f7a; --bad-soft:#3f161b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d131c; --surface:#161e2b; --ink:#e8edf4; --muted:#93a0b4; --line:#2a3546;
+  --accent:#4d94ff; --accent-ink:#0d131c; --accent-soft:#16294a; --left:#4d94ff; --right:#ff6fb5; --on-side:#0d131c;
+  --ok:#3fd394; --ok-soft:#10301f; --warn:#ffad4d; --warn-soft:#3a2810; --bad:#ff6f7a; --bad-soft:#3f161b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:1.7rem;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:10px;line-height:1}
+.brand svg{width:30px;height:30px}
+.step-label{font-family:var(--f-display);font-weight:600;font-size:1rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.bar i{height:6px;background:var(--line);transform:skewX(-20deg)}
+.bar i.on{background:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:2.3rem} h2{font-size:1.7rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.who{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.how{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 14px;font-size:.95rem}
+.how b{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;color:var(--accent)}
+.how ol,.how ul{margin:0;padding-left:20px}
+.fig{display:flex;justify-content:center}
+.fig svg{max-width:100%;height:auto}
+.q{display:flex;flex-direction:column;gap:8px}
+.q>span{font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{flex:1 1 140px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;background:var(--surface);min-width:0}
+.opts input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opts label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opts label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sides .side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sides .side>b{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sides .opts label{flex:1 1 100%;font-size:.92rem}
+.num{display:flex;align-items:baseline;gap:8px}
+.num input{width:100%;font-family:var(--f-display);font-weight:800;font-size:2rem;font-variant-numeric:tabular-nums;padding:6px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.num input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.num span{font-family:var(--f-display);font-weight:600;font-size:1.2rem;color:var(--muted)}
+.scale{display:grid;grid-template-columns:8fr 2fr 5fr;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-align:center}
+.scale div{padding:4px 2px;color:var(--surface)}
+.scale div:nth-child(1){background:var(--bad)} .scale div:nth-child(2){background:var(--warn)} .scale div:nth-child(3){background:var(--ok)}
+.nav{display:flex;gap:10px}
+button{font-family:var(--f-display);font-weight:800;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:12px 18px;border:0;cursor:pointer}
+.primary{background:var(--accent);color:var(--accent-ink);flex:1}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:.85rem;color:var(--bad)}
+.result{border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px;border-left:8px solid}
+.result.green{background:var(--ok-soft);border-color:var(--ok)}
+.result.orange{background:var(--warn-soft);border-color:var(--warn)}
+.result.red{background:var(--bad-soft);border-color:var(--bad)}
+.pill{align-self:flex-start;font-family:var(--f-display);font-size:.95rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 10px;color:var(--surface)}
+.green .pill{background:var(--ok)} .orange .pill{background:var(--warn)} .red .pill{background:var(--bad)}
+ul.find{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tbl{overflow-x:auto}
+.note{font-size:.85rem;color:var(--muted)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat div{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+.stat small{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat3{grid-template-columns:repeat(3,1fr)}
+.stat3 b{font-size:1.8rem}
+.badge{display:inline-block;font-family:var(--f-display);font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;color:var(--surface)}
+.badge.green{background:var(--ok)} .badge.orange{background:var(--warn)} .badge.red{background:var(--bad)} .badge.none{background:var(--muted)}
+.lock{border:1.5px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lock label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.lock input{accent-color:var(--accent);width:18px;height:18px;margin-top:3px;flex:none}
+.warnbox{background:var(--bad-soft);border-left:4px solid var(--bad);padding:10px 14px;font-size:.95rem}
+.plan{display:flex;flex-direction:column;gap:0}
+.plan div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.plan div span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta .side{color:var(--accent)}
+.clock{display:flex;justify-content:center}
+.clock svg{width:220px;max-width:100%;height:auto}
+.clock .n{font-family:var(--f-display);font-weight:800;font-size:64px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.clock .l{font-family:var(--f-display);font-weight:600;font-size:16px;fill:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.reps{font-family:var(--f-display);font-weight:800;font-size:2.6rem;text-align:center;line-height:1.1}
+.nav.wrap3{flex-wrap:wrap}
+.small{font-size:.95rem;padding:10px 14px}
+@media (prefers-reduced-motion:no-preference){.clock circle.prog{transition:stroke-dashoffset .25s linear}}
+.risks{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:520px){.risks{grid-template-columns:1fr 1fr}}
+.risk{border-top:3px solid var(--warn);padding-top:8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.risk>b{font-family:var(--f-display);font-weight:800;font-size:1.2rem;text-transform:uppercase;letter-spacing:.02em}
+.risk>small{font-size:.8rem;color:var(--muted)}
+.risk ul{margin:4px 0 0;padding-left:18px;font-size:.93rem;display:flex;flex-direction:column;gap:3px}
+.stage{display:grid;grid-template-columns:1fr;gap:8px;align-items:center}
+@media (min-width:480px){.stage{grid-template-columns:1fr 1fr}}
+.figbig{display:flex;justify-content:center;background:var(--bg);border-radius:6px;padding:8px}
+.figbig svg{width:100%;max-width:260px;height:auto}
+.plan .pi{display:flex;align-items:center;gap:10px;min-width:0}
+svg.thumb{width:48px;height:38px;flex:none;background:var(--bg);border-radius:4px}
+.rank{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.rank small,.xp small{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.rank b{font-family:var(--f-display);font-weight:800;font-size:2.4rem;line-height:1;text-transform:uppercase}
+.xp{text-align:right}.xp b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.xpbar{height:10px;background:var(--line);overflow:hidden;transform:skewX(-20deg)}
+.xpbar i{display:block;height:100%;background:var(--accent)}
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dot i{width:100%;height:28px;border:2px solid var(--line);transform:skewX(-12deg)}
+.dot.on i{background:var(--accent);border-color:var(--accent)}
+.dot span{font-size:.75rem;font-weight:700;color:var(--muted)}
+.dot.now span{color:var(--ink)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 10px}
+.bd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;min-width:0}
+.bd svg{width:52px;height:57px}
+.bd b{font-family:var(--f-display);font-weight:800;font-size:1rem;line-height:1.1;text-transform:uppercase}
+.bd small{font-size:.75rem;color:var(--muted);line-height:1.25}
+.bd.off b{color:var(--muted)}
+details.set summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:.92rem}
+.setf{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.setf label{font-size:.8rem;font-weight:700;color:var(--muted)}
+.setf input{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.gainxp{font-family:var(--f-display);font-weight:800;font-size:4.5rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.gainxp small{font-size:1.6rem;color:var(--muted)}
+.lvup{background:var(--accent);color:var(--accent-ink);padding:10px 14px;font-family:var(--f-display);font-size:1.4rem;text-transform:uppercase;letter-spacing:.04em}
+@media (prefers-reduced-motion:no-preference){.gainxp{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}}
+.player{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;gap:12px;overflow:auto;
+ padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ptop{display:flex;gap:12px;align-items:center;max-width:680px;width:100%;margin:0 auto}
+.psegs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.psegs i{height:6px;background:var(--line);transform:skewX(-20deg)} .psegs i.on{background:var(--accent)}
+.pstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;max-width:680px;width:100%;margin:0 auto;text-align:center}
+.pstage h2{font-size:2rem}
+.pstage svg{width:100%;max-width:560px;height:auto;max-height:46vh;animation:sin .5s ease-out both}
+@keyframes sin{from{opacity:.2;transform:translateX(24px)}to{opacity:1;transform:none}}
+.psub{max-width:640px;width:100%;margin:0 auto;min-height:4.6em;text-align:center;font-size:1.15rem;font-weight:600;line-height:1.45}
+.pctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pplay{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-width:150px;justify-content:center}
+button:disabled{opacity:.35;cursor:default}
+.pvoice{text-align:center;max-width:560px;margin:0 auto}
+.a-pulse{animation:apulse 1.4s ease-in-out infinite}
+@keyframes apulse{50%{stroke:var(--bad);stroke-width:11}}
+.a-grow{transform-box:fill-box;transform-origin:50% 100%;animation:agrow 5s ease-in-out infinite alternate}
+@keyframes agrow{from{transform:scaleY(.7)}to{transform:scaleY(1)}}
+.a-strain{animation:astrain 5s ease-in-out infinite alternate}
+@keyframes astrain{from{fill:var(--accent)}to{fill:var(--bad)}}
+.a-needle{transform-box:view-box;transform-origin:250px 140px;animation:aneedle 5s ease-in-out infinite alternate}
+@keyframes aneedle{from{transform:rotate(-70deg)}to{transform:rotate(55deg)}}
+.a-archN{animation:afo 5s ease-in-out infinite alternate}
+.a-archF{animation:afi 5s ease-in-out infinite alternate}
+@keyframes afo{0%,30%{opacity:1}70%,100%{opacity:0}}
+@keyframes afi{0%,30%{opacity:0}70%,100%{opacity:1}}
+.a-press{transform-box:fill-box;transform-origin:center;animation:apress 1.2s ease-in-out infinite}
+@keyframes apress{50%{transform:scale(1.7);opacity:.45}}
+.a-bar{transform-box:fill-box;transform-origin:0 50%;animation:abar 1.4s ease-out both}
+@keyframes abar{from{transform:scaleX(0)}}
+.a-ring{animation:aring 1.6s ease-in-out infinite}
+@keyframes aring{50%{stroke-width:9;opacity:.6}}
+.a-tl{transform-box:fill-box;transform-origin:center;animation:atl .6s ease-out both}
+@keyframes atl{from{fill:var(--line);transform:scale(.3)}}
+.a-heal{animation:aheal 3s .4s ease-in-out both}
+@keyframes aheal{from{fill:var(--bad)}to{fill:var(--ok)}}
+.a-check{stroke-dasharray:140;animation:adraw 1s 2.2s ease-out both}
+@keyframes adraw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.player *{animation:none!important}.a-archF{opacity:0}}
+.testbar{background:var(--warn);color:var(--surface);font-family:var(--f-display);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.9rem;padding:6px 12px;text-align:center}
+.testcard{border:2px dashed var(--warn)}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer}
+.chk input{accent-color:var(--accent);width:18px;height:18px}
+.sideban{display:flex;align-items:center;gap:14px;padding:10px 14px;color:var(--on-side);background:var(--muted)}
+.sideban.L{background:var(--left)} .sideban.R{background:var(--right)}
+.sideban b{font-family:var(--f-display);font-weight:800;font-size:3rem;line-height:1;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border:3px solid currentColor}
+.sideban span{font-family:var(--f-display);font-weight:800;font-size:2rem;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+.figbig.flip svg{transform:scaleX(-1)}
+.figbig.sL{box-shadow:inset 0 0 0 3px var(--left)} .figbig.sR{box-shadow:inset 0 0 0 3px var(--right)}
+.sayline{font-size:1.05rem;font-weight:600}
+.clock .n.hot{fill:var(--bad)}
+.ledger{display:flex;flex-direction:column}
+.ledger div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.ledger div>span:nth-child(2){font-weight:700;font-variant-numeric:tabular-nums}
+.ledger .paid{font-size:.75rem;color:var(--ok);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ledger .pay{padding:5px 10px;font-size:.85rem}
+.due{color:var(--ok)}
+.bd .eur{font-family:var(--f-display);font-weight:800;font-size:.95rem;color:var(--ok)}
+.bd.off .eur{color:var(--muted)}
+.gaineur{font-family:var(--f-display);font-weight:800;font-size:2.4rem;line-height:1;color:var(--ok)}
+.gaineur small{font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.55);display:flex;align-items:center;justify-content:center;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.modal .card{width:100%;max-width:360px}
+.pin{font-family:var(--f-display);font-weight:800;font-size:2rem;letter-spacing:.5em;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;max-width:200px}
+.lbl{font-size:.8rem;font-weight:700;color:var(--muted)}
+.verify{display:flex;flex-direction:column;gap:10px;border:2px dashed var(--warn);padding:14px;border-radius:6px}
+.verify b{font-family:var(--f-display);font-size:1.4rem;text-transform:uppercase}
+.btnlike{font-family:var(--f-display);font-weight:800;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:12px 18px;background:var(--accent);color:var(--accent-ink);text-align:center;cursor:pointer}
+.btnlike:focus-within,.vh:focus-visible+*{outline:2px solid var(--accent)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.appr{border:2px solid var(--warn)}
+.pitem{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.pitem video{width:100%;max-height:320px;background:#000;border-radius:6px}
+.warnc{color:var(--warn);font-weight:700}
+.warnbox.pend{background:var(--warn-soft);border-left-color:var(--warn)}
+.jdock{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:flex-end;gap:6px;pointer-events:none;max-width:calc(100vw - 20px)}
+.jbub{pointer-events:auto;max-width:260px;min-width:0;background:var(--surface);border:2px solid var(--ink);border-radius:14px 14px 4px 14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);animation:jpop .3s ease-out}
+.jbub p{font-weight:600;font-size:.93rem;line-height:1.35}
+.jrow{display:flex;flex-wrap:wrap;gap:6px}
+.jrow button{padding:6px 10px;font-size:.85rem}
+.jbtn{pointer-events:auto;background:none;border:0;padding:0;width:84px;flex:none;cursor:pointer}
+.jbtn svg{width:84px;height:105px;display:block}
+.wrap{padding-bottom:140px}
+@keyframes jpop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.johnny .jall{animation:jbob 2.6s ease-in-out infinite}
+@keyframes jbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.johnny .jeyes{transform-box:fill-box;transform-origin:center;animation:jblink 4.2s infinite}
+@keyframes jblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.johnny .mO{opacity:0}
+.johnny.talking .mO,.talking .johnny .mO{animation:jtalk .22s ease-in-out infinite alternate}
+@keyframes jtalk{from{opacity:0}to{opacity:1}}
+.johnny .jarmR{transform-box:view-box;transform-origin:92px 86px}
+.johnny .jarmL{transform-box:view-box;transform-origin:28px 86px}
+.johnny.waving .jarmR{animation:jwave .5s ease-in-out infinite alternate}
+@keyframes jwave{from{transform:rotate(-105deg)}to{transform:rotate(-145deg)}}
+.johnny.cheer .jarmR{transform:rotate(-120deg)} .johnny.cheer .jarmL{transform:rotate(120deg)}
+.johnny.cheer .jall{animation:jjump .7s ease-in-out infinite}
+@keyframes jjump{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.a-tick{stroke-dasharray:30;animation:adraw2 .5s ease-out both}
+@keyframes adraw2{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.a-ring2{animation:aring2 4s linear infinite}
+@keyframes aring2{from{stroke-dashoffset:0}to{stroke-dashoffset:364}}
+.a-swapA{animation:aswap 3s steps(1) infinite} .a-swapB{animation:aswap 3s steps(1) infinite reverse}
+@keyframes aswap{0%{opacity:1}50%{opacity:0}}
+.a-rec{animation:apulse2 1s ease-in-out infinite}
+@keyframes apulse2{50%{opacity:.35}}
+.a-pop{transform-box:fill-box;transform-origin:center;animation:apop 3s ease-out infinite}
+@keyframes apop{0%,40%{transform:scale(0)}55%{transform:scale(1.2)}65%,100%{transform:scale(1)}}
+.a-climb{animation:aclimb 4s ease-in-out infinite alternate}
+@keyframes aclimb{from{transform:translateY(0)}to{transform:translateY(-170px)}}
+.a-vbar{transform-box:fill-box;transform-origin:50% 100%;animation:avbar 1.4s ease-out both}
+@keyframes avbar{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.johnny *,.jbub{animation:none!important}}
+.plan div.skip span{color:var(--muted);text-decoration:line-through}
+.plan div.skip span:last-child{text-decoration:none}
+.btnghost{display:inline-flex;align-items:center;font-family:var(--f-display);font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:6px;cursor:pointer}
+.n3{margin-bottom:6px}.n3 input{font-size:1.4rem;padding:4px 10px}
+.hnum{max-width:200px}
+.hero{gap:12px;border:2px solid var(--accent)}
+.herotop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.hero .sub{color:var(--muted);font-weight:600}
+.chip{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px;letter-spacing:.03em}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+button.big{padding:16px 20px;font-size:1.4rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tiles.in .tile{background:var(--bg)}
+.tile small{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile b{font-family:var(--f-display);font-weight:800;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{font-size:.78rem;color:var(--muted)}
+.rankcard{flex-direction:row;align-items:center;gap:16px}
+.ring{width:96px;height:96px;flex:none}
+.rinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rinfo small{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rinfo>b{font-family:var(--f-display);font-weight:800;font-size:2.2rem;line-height:1;text-transform:uppercase}
+.rinfo span{font-size:.9rem;color:var(--muted)}
+.rinfo .rnext{color:var(--ink)} .rinfo .rnext b{color:var(--ok)}
+.moneyhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.money{font-family:var(--f-display);font-weight:800;font-size:3.2rem;line-height:1;color:var(--ok);font-variant-numeric:tabular-nums}
+.due-box{text-align:right} .due-box b{font-family:var(--f-display);font-weight:800;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.mbar{height:12px;background:var(--line);display:flex;overflow:hidden;transform:skewX(-20deg)}
+.mbar i{display:block;height:100%} .mbar .paid{background:var(--muted)} .mbar .due{background:var(--ok)}
+.goals{display:flex;flex-direction:column;gap:12px}
+.goal{display:flex;flex-direction:column;gap:4px}
+.gtop{display:flex;justify-content:space-between;gap:10px}
+.gtop b{font-weight:700} .gtop .eur{font-family:var(--f-display);font-weight:800;color:var(--ok)}
+.gbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.goal small{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+svg.chart{width:100%;height:auto;font-family:var(--f-body)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links button{flex:1 1 160px}
+.lockbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.parenthead{display:grid;grid-template-columns:1fr auto;align-items:start;gap:12px}
+.parenthead .warnbox,.parenthead .tiles{grid-column:1/-1}
+@media (max-width:360px){.tile b{font-size:1.7rem}.money{font-size:2.6rem}}
+.due-box small{display:block}
+.bd.repb{position:relative}
+.bd .cnt{position:absolute;top:-4px;right:calc(50% - 40px);font-style:normal;font-family:var(--f-display);font-weight:800;font-size:.85rem;background:var(--ok);color:var(--surface);padding:0 6px;border-radius:99px}
+.fullnote{font-weight:600}.fullnote b{color:var(--ok)}
+.fullcard{flex-direction:row;align-items:center;gap:14px;border:2px solid var(--ok)}
+.fullcard .bd svg{width:56px;height:62px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.meas{background:var(--accent-soft);color:var(--accent)}
+.rmrow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.rmtime{font-family:var(--f-display);font-weight:800;font-size:1.6rem;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+a.cal{text-decoration:none;color:var(--ink);padding:8px 12px}
+.phinfo{border:2px dashed var(--accent);border-radius:6px;padding:10px 14px;font-size:.95rem}
+.phinfo b{display:block;font-family:var(--f-display);font-size:1.1rem;text-transform:uppercase;color:var(--accent)}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.phgrid figure{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.phgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--bg)}
+.phgrid figcaption{font-size:.78rem;color:var(--muted)}
+.phtoast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));z-index:70;background:var(--ink);color:var(--surface);font-weight:700;padding:8px 14px;border-radius:99px;font-size:.9rem}
+</style>
+
+</head><body><div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3 L13 21 L27 21" fill="none" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter"/><path d="M13 13 A8 8 0 0 1 21 21" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="5" y="25" width="24" height="3" fill="var(--ink)"/></svg>
+      Achilles
+    </div>
+    <span class="step-label" id="stepLabel"></span>
+  </header>
+  <div class="testbar" id="testbar" hidden>Testovací režim · samostatné dáta, ostrý profil sa nemení</div>
+  <div class="bar" id="bar"></div>
+  <main id="screen"></main>
+</div>
+
+<script>
+let TEST=false, FAST=false;
+try{ if(location.hash==="#test") localStorage.setItem("achilles-mode","test"); TEST=localStorage.getItem("achilles-mode")==="test"; FAST=localStorage.getItem("achilles-test-fast")==="1"; }catch(e){ TEST=location.hash==="#test"; }
+const K=n=>(TEST?"achilles-test-":"achilles-")+n;
+const SIDE_OPTS=[["good","10° a viac za 90°"],["slight","Len trochu za 90°"],["exact","Presne 90°"],["under","Nedosiahne 90°"]];
+const RANK={good:0,slight:1,exact:2,under:3};
+// Pásma koleno k stene: dospelý (175 cm) pod 9 cm obmedzené, 10+ cm v norme; prepočet úmerne výške (rovnaký uhol holene)
+const heightCm=()=>{const h=+LS(K("height"),0); return h>=100&&h<=210?h:0};
+const H_=()=>heightCm()||145;
+const r1=x=>Math.round(x*10)/10;
+const ktwLim=()=>r1(9*H_()/175), ktwOk=()=>r1(10*H_()/175);
+// Geometria: d = L·sinθ + r·cosθ − t (L holeň 0,246H, r predný presah kolena 0,03H, t špička pred členkom 0,114H)
+function degOf(d,H=H_()){const L=.246*H,r=.03*H,t=.114*H;let lo=0,hi=80;for(let i=0;i<50;i++){const m=(lo+hi)/2,v=L*Math.sin(m*Math.PI/180)+r*Math.cos(m*Math.PI/180)-t;if(v<d)lo=m;else hi=m}return Math.round((lo+hi)/2)}
+const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length%2?b[(b.length-1)/2]:(b[b.length/2-1]+b[b.length/2])/2};
+const parseNum=v=>parseFloat(String(v).replace(",","."));
+
+const svgAngle=`<svg viewBox="0 0 300 150" width="300" role="img" aria-label="Uhol členka pri ťahaní špičky k holeni">
+<line x1="40" y1="40" x2="190" y2="110" stroke="var(--muted)" stroke-width="16" stroke-linecap="round"/>
+<path d="M190 110 L200 40 L222 36 L214 118 Z" fill="var(--muted)"/>
+<line x1="198" y1="112" x2="214" y2="20" stroke="var(--ok)" stroke-width="3" stroke-dasharray="6 5"/>
+<line x1="198" y1="112" x2="186" y2="24" stroke="var(--bad)" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="218" y="20" fill="var(--ok)" font-size="13" font-weight="700" font-family="var(--f-body)">+10° = OK</text>
+<text x="84" y="22" fill="var(--bad)" font-size="13" font-weight="700" font-family="var(--f-body)">pod 90° = skrátené</text>
+<text x="40" y="140" fill="var(--muted)" font-size="12" font-family="var(--f-body)">holeň</text>
+<text x="226" y="140" fill="var(--muted)" font-size="12" font-family="var(--f-body)">chodidlo</text>
+</svg>`;
+
+const svgWall=`<svg viewBox="0 0 300 160" width="300" role="img" aria-label="Test koleno k stene">
+<rect x="250" y="10" width="16" height="140" fill="var(--line)"/>
+<line x1="20" y1="140" x2="250" y2="140" stroke="var(--line)" stroke-width="3"/>
+<path d="M120 140 L176 140 L176 128 L132 126 Z" fill="var(--muted)"/>
+<line x1="130" y1="128" x2="246" y2="60" stroke="var(--muted)" stroke-width="16" stroke-linecap="round"/>
+<line x1="246" y1="60" x2="160" y2="12" stroke="var(--muted)" stroke-width="16" stroke-linecap="round"/>
+<line x1="176" y1="150" x2="250" y2="150" stroke="var(--accent)" stroke-width="2.5"/>
+<line x1="176" y1="144" x2="176" y2="156" stroke="var(--accent)" stroke-width="2.5"/>
+<line x1="250" y1="144" x2="250" y2="156" stroke="var(--accent)" stroke-width="2.5"/>
+<text x="190" y="134" fill="var(--accent)" font-size="14" font-weight="700" font-family="var(--f-body)">? cm</text>
+<text x="34" y="132" fill="var(--muted)" font-size="12" font-family="var(--f-body)">päta celá na zemi</text>
+</svg>`;
+
+const STEPS=[
+ {id:"intro"},
+ {id:"history",title:"Dotazník",who:"Vypĺňa rodič spolu so synom",
+  qs:[
+   ["freq","Chodí po špičkách (doma naboso, cestou, do schodov)?",[["never","Nikdy"],["rare","Občas, keď si nedá pozor"],["often","Často"],["always","Takmer stále"]]],
+   ["since","Odkedy?",[["start","Od malička"],["later","Začal neskôr, predtým chodil normálne"],["unknown","Neviem"]]],
+   ["sides","Na ktorej nohe?",[["both","Na oboch rovnako"],["one","Výrazne viac na jednej"],["na","Nechodí po špičkách"]]],
+   ["trend","Za posledných 6 mesiacov",[["same","Bez zmeny alebo lepšie"],["worse","Zhoršuje sa"]]],
+   ["growth","Vyrástol výrazne za posledný rok (5 cm a viac)?",[["no","Nie"],["yes","Áno"],["unknown","Neviem"]]],
+   ["sport","Športuje pravidelne (futbal, beh, basketbal…)?",[["no","Nie"],["yes","Áno, 2× týždenne a viac"]]],
+   ["heelpain","Bolí ho päta zozadu alebo zboku pri športe alebo po ňom?",[["no","Nie"],["yes","Áno"]]],
+   ["pain","Bolí ho lýtko alebo šľacha aj v pokoji alebo v noci?",[["no","Nie"],["yes","Áno"]]],
+   ["cavus","Má nápadne vysokú klenbu alebo skrčené prsty na nohách?",[["no","Nie"],["yes","Áno"]]],
+   ["sprains","Často si vytkne členok alebo zakopáva?",[["no","Nie"],["yes","Áno"]]],
+   ["weak","V telocviku zaostáva v behu a skokoch, rýchlo sa unaví alebo má problém vyjsť schody bez zábradlia?",[["no","Nie"],["yes","Áno"]]],
+   ["dev","Bol jeho vývin v ranom veku (sedenie, chôdza, reč) v norme?",[["yes","Áno"],["no","Nie, bol oneskorený"]]]
+  ]},
+ {id:"heel",title:"Chôdza po pätách",who:"Robí syn, rodič sleduje",
+  how:["Naboso, 20 krokov len po pätách, špičky a prsty hore.","Ruky voľne pozdĺž tela, nebalansovať nimi.","Rodič sleduje, či sa predná časť chodidla dotkne zeme."],
+  qs:[["heelwalk","Výsledok",[["ok","20 krokov čisto"],["part","Zvládol, ale špičky padajú alebo balansuje"],["no","Nezvládol"]]]]},
+ {id:"squat",title:"Hlboký drep",who:"Robí syn, rodič sleduje",
+  how:["Chodidlá na šírku ramien, špičky mierne von, naboso.","Hlboký drep, ruky pred sebou, vydržať 10 sekúnd.","Rodič sleduje päty zboku."],
+  qs:[["squat","Výsledok",[["ok","Päty ostali celé na zemi"],["lift","Päty sa zdvihli"],["fall","Padá dozadu, bez rúk to nejde"]]]]},
+ {id:"df",title:"Špička k holeni",who:"Meria rodič",
+  how:["Syn leží na chrbte, noha uvoľnená.","Jednou rukou držte holeň, druhou tlačte dlaňou celé chodidlo k holeni (nie len prsty) do prvého odporu.","Najprv s vystretým kolenom, potom s kolenom pokrčeným na 90°.","Obe nohy."],
+  fig:svgAngle,
+  sides:[["dfS","Vystreté koleno"],["dfB","Pokrčené koleno"]]},
+ {id:"wall",title:"Koleno k stene",who:"Robí syn, meria rodič",
+  how:["Naboso, čelom k stene, testovaná noha vpredu, druhá vzadu. Chodidlo smeruje rovno k stene.","Posúvaj chodidlo od steny, kým sa koleno ešte dotkne steny a päta ostane celá na zemi. Ak sa päta zdvihne, meranie neplatí.","Rodič zmeria vzdialenosť od špičky palca po stenu.","Každú nohu zmeraj 3-krát. Appka použije prostrednú hodnotu (medián)."],
+  fig:svgWall,
+  nums:[["ktwL","Ľavá noha"],["ktwR","Pravá noha"]], tri:true},
+ {id:"result"}
+];
+
+let st=0, A={};
+try{const d=JSON.parse(localStorage.getItem(K("draft"))||"null"); if(d) A=d;}catch(e){}
+function save(){try{localStorage.setItem(K("draft"),JSON.stringify(A))}catch(e){}}
+function hist(){try{return JSON.parse(localStorage.getItem(K("hist"))||"[]")}catch(e){return[]}}
+
+const el=document.getElementById("screen");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const radio=(name,opts)=>`<div class="opts" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" id="${name}-${v}" name="${name}" value="${v}" ${A[name]===v?"checked":""}><span>${esc(l)}</span></label>`).join("")}</div>`;
+
+let view="home";
+function render(){renderView();try{updateJohnny()}catch(e){};try{syncReminders()}catch(e){}}
+function renderView(){
+  document.getElementById("testbar").hidden=!TEST;
+  if(view!=="screen"){document.getElementById("bar").innerHTML="";}
+  if(view==="home") return renderHome();
+  if(view==="parent") return renderParent();
+  if(view==="train") return renderTrain();
+  if(view==="done") return renderDone();
+  if(view==="gain") return renderGain();
+  const s=STEPS[st], last=STEPS.length-1;
+  document.getElementById("stepLabel").textContent= s.id==="intro"?"Skríning":s.id==="result"?"Výsledok":`Test ${st}/${last-1}`;
+  document.getElementById("bar").innerHTML=Array.from({length:last},(_,i)=>`<i class="${i<st?"on":""}"></i>`).join("");
+  let h="";
+  if(s.id==="intro"){
+    const hs=hist();
+    h=`<section class="card">
+      <h1>Ako pohyblivý je tvoj členok?</h1>
+      <p>Päť testov, asi 10 minút. Treba byť naboso, mať kúsok voľnej steny a meter. Testy robíš ty, rodič vypĺňa a meria.</p>
+      <div class="how"><b>Čo z toho vyjde</b><ul>
+        <li><b style="display:inline;color:var(--ok);font-size:inherit;letter-spacing:0;text-transform:none">Zelená</b>: členok je v norme, tréning netreba.</li>
+        <li><b style="display:inline;color:var(--warn);font-size:inherit;letter-spacing:0;text-transform:none">Oranžová</b>: obmedzená pohyblivosť, odomkne sa denný tréning a odporúčame kontrolu u ortopéda.</li>
+        <li><b style="display:inline;color:var(--bad);font-size:inherit;letter-spacing:0;text-transform:none">Červená</b>: najprv lekár, tréning ostane zamknutý.</li></ul></div>
+      <p class="note">Nie je to diagnóza. Skríning ukáže obmedzenie pohybu a zachytí znaky, ktoré má najprv vidieť lekár.</p>
+      <div class="nav"><button class="ghost" id="home">Prehľad</button><button class="primary" id="next">Štart</button></div>
+    </section>`;
+  } else if(s.id==="result"){
+    h=resultView();
+  } else {
+    h=`<section class="card"><span class="who">${esc(s.who)}</span><h2>${esc(s.title)}</h2>`;
+    if(s.how) h+=`<div class="how"><b>Postup</b><ol>${s.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
+    if(s.fig) h+=`<div class="fig">${s.fig}</div>`;
+    if(s.qs) h+=s.qs.map(([n,l,o])=>`<div class="q"><span>${esc(l)}</span>${radio(n,o)}</div>`).join("");
+    if(s.sides) h+=s.sides.map(([n,l])=>`<div class="q"><span>${esc(l)}</span><div class="sides">
+       <div class="side"><b>Ľavá</b>${radio(n+"L",SIDE_OPTS)}</div>
+       <div class="side"><b>Pravá</b>${radio(n+"R",SIDE_OPTS)}</div></div></div>`).join("");
+    if(s.nums) h+=`<div class="q"><span>Výška syna</span><div class="num hnum"><input type="number" inputmode="decimal" min="100" max="210" step="1" id="height" value="${A.height??(heightCm()||"")}" aria-label="Výška v cm"><span>cm</span></div>
+       <p class="note">Výška slúži na prepočet noriem a odhad uhla v stupňoch.</p></div>
+       <div class="sides">${s.nums.map(([n,l])=>`<div class="side"><b>${esc(l)}</b>${[1,2,3].map(k=>`<div class="num n3"><input type="number" inputmode="decimal" min="0" max="25" step="0.1" id="${n}${k}" value="${A[n+k]??""}" aria-label="${esc(l)}, meranie ${k}, cm"><span>cm</span></div>`).join("")}<small class="note" id="${n}med">${A[n]!=null&&A[n]!==""?`Medián ${A[n]} cm ≈ ${degOf(+A[n],+A.height||H_())}°`:""}</small></div>`).join("")}</div>
+       <div><div class="scale"><div>pod ${ktwLim()}</div><div>${ktwLim()}–${ktwOk()}</div><div>${ktwOk()}+ cm</div></div>
+       <p class="note" style="margin-top:6px">Orientačné pásma pre vek 10–14 rokov. Ak sa koleno nedotkne steny ani s palcom pri stene, zadaj 0.</p></div>`;
+    h+=`<p class="hint" id="hint" hidden>Vyplň všetky položky.</p>
+      <div class="nav"><button class="ghost" id="back">Späť</button><button class="primary" id="next">Ďalej</button></div></section>`;
+  }
+  el.innerHTML=h;
+  el.querySelectorAll("input[type=radio]").forEach(i=>i.addEventListener("change",()=>{A[i.name]=i.value;save()}));
+  el.querySelectorAll("input[type=number]").forEach(i=>i.addEventListener("input",()=>{A[i.id]=i.value;
+    for(const n of ["ktwL","ktwR"]){ const v=[1,2,3].map(k=>parseNum(A[n+k])); if(v.every(x=>!isNaN(x))){A[n]=r1(median(v)); const m=document.getElementById(n+"med"); if(m) m.textContent=`Medián ${A[n]} cm ≈ ${degOf(A[n],parseNum(A.height)||H_())}°`} else if(document.getElementById(n+"1")) A[n]=""; }
+    save()}));
+  const n=document.getElementById("next"), b=document.getElementById("back"), r=document.getElementById("restart");
+  if(n) n.onclick=()=>{ if(!complete(s)){document.getElementById("hint").hidden=false;return} if(STEPS[st+1].id==="result"){ return askPin(()=>{store();st++;render();window.scrollTo(0,0)},"Potvrď meranie skríningu"); } st++; render(); window.scrollTo(0,0)};
+  if(b) b.onclick=()=>{st--;render();window.scrollTo(0,0)};
+  if(r) r.onclick=()=>{A={};save();st=0;render();window.scrollTo(0,0)};
+  const hm=document.getElementById("home"); if(hm) hm.onclick=()=>go("home");
+  const pa=document.getElementById("playAnim"); if(pa) pa.onclick=openPlayer;
+}
+function go(v){if(v!=="parent")PARENT_OK=false;view=v;render();window.scrollTo(0,0)}
+
+function complete(s){
+  if(s.qs) for(const [n] of s.qs) if(!A[n]) return false;
+  if(s.sides) for(const [n] of s.sides) if(!A[n+"L"]||!A[n+"R"]) return false;
+  if(s.nums){ const hh=parseNum(A.height); if(isNaN(hh)||hh<100||hh>210) return false;
+    for(const [n] of s.nums){ for(const k of (s.tri?[1,2,3]:[""])){const v=parseNum(A[n+k]); if(isNaN(v)||v<0||v>25) return false} } }
+  return true;
+}
+
+function evaluate(){
+  const red=[], lim=[], info=[];
+  const toe=A.freq==="often"||A.freq==="always";
+  // varovné znaky
+  if(A.sides==="one"&&A.freq!=="never") red.push("Chôdza po špičkách výrazne na jednej nohe.");
+  if(A.since==="later"&&A.freq!=="never") red.push("Po špičkách začal chodiť až po období normálnej chôdze.");
+  if(A.trend==="worse") red.push("Stav sa za posledných 6 mesiacov zhoršuje.");
+  if(A.pain==="yes") red.push("Bolesť lýtka alebo šľachy aj v pokoji alebo v noci.");
+  if(A.cavus==="yes") red.push("Vysoká klenba alebo skrčené prsty: v tomto veku treba vylúčiť neurologickú príčinu.");
+  if(A.weak==="yes") red.push("Zaostáva v behu a skokoch alebo sa rýchlo unaví: treba vylúčiť svalovú slabosť.");
+  if(A.dev==="no") red.push("Oneskorený vývin v ranom veku.");
+  for(const k of ["dfS","dfB"]) if(Math.abs(RANK[A[k+"L"]]-RANK[A[k+"R"]])>=2) red.push(`Výrazný rozdiel medzi ľavou a pravou nohou (${k==="dfS"?"vystreté":"pokrčené"} koleno).`);
+  const kl=parseNum(A.ktwL), kr=parseNum(A.ktwR), diff=Math.abs(kl-kr);
+  if(diff>=3) red.push(`Rozdiel ${diff.toFixed(1)} cm medzi nohami v teste koleno k stene.`);
+
+  // obmedzenie
+  if(toe) lim.push("V 11 rokoch chodí po špičkách často. V tomto veku to už nie je vývinová fáza.");
+  if(A.heelwalk!=="ok") lim.push("Chôdza po pätách s ťažkosťami alebo nezvládnutá.");
+  if(A.squat!=="ok") lim.push("V hlbokom drepe sa dvíhajú päty alebo padá dozadu.");
+  for(const s of ["L","R"]){
+    const side=s==="L"?"ľavá":"pravá", v=A["dfS"+s];
+    if(v==="under"||v==="exact") lim.push(`Špička k holeni, vystreté koleno, ${side}: ${v==="under"?"pod 90°":"len 90°"} (norma v tomto veku je aspoň 10° za 90°).`);
+    if(A["dfB"+s]==="under") lim.push(`Špička k holeni, pokrčené koleno, ${side}: pod 90°.`);
+  }
+  for(const [v,side] of [[kl,"ľavá"],[kr,"pravá"]]) if(v<ktwLim()) lim.push(`Koleno k stene, ${side}: ${v} cm (pod ${ktwLim()} cm).`);
+
+  // poznámky
+  if(A.freq==="rare") info.push("Občasná chôdza po špičkách: sledujte, či sa nezvyšuje.");
+  for(const s of ["L","R"]) if(A["dfS"+s]==="slight") info.push(`Vystreté koleno, ${s==="L"?"ľavá":"pravá"}: len trochu za 90°, hraničné.`);
+  for(const [v,side] of [[kl,"ľavá"],[kr,"pravá"]]) if(v>=ktwLim()&&v<ktwOk()) info.push(`Koleno k stene, ${side}: ${v} cm, hraničné pásmo.`);
+  if(A.heelpain==="yes") info.push("Bolesť päty pri športe vo veku 8–14 rokov často súvisí s preťažením rastovej zóny pätovej kosti (Severova choroba). Stuhnutá Achillova šľacha ju zhoršuje. Ukážte to ortopédovi.");
+  if(A.growth==="yes") info.push("Rastový skok: kosti rastú rýchlejšie ako svaly a šľachy, stuhnutosť sa v tomto období často prechodne zhorší.");
+  if(A.sprains==="yes") info.push("Časté vyvrtnutia alebo zakopávanie: spomeňte u lekára.");
+  const both=["L","R"].some(s=>A["dfS"+s]==="under"&&A["dfB"+s]==="under");
+  const gastro=["L","R"].some(s=>RANK[A["dfS"+s]]>=2&&RANK[A["dfB"+s]]<=1);
+  if(both) info.push("Obmedzenie aj pri pokrčenom kolene: skrátená je celá Achillova šľacha (aj hlboký lýtkový sval).");
+  else if(gastro) info.push("Pri pokrčenom kolene je pohyb lepší: skrátený je hlavne povrchový lýtkový sval. Na strečing reaguje dobre.");
+
+  const level=red.length?"red":lim.length?"orange":"green";
+  return {level,red,lim,info,kl,kr};
+}
+
+function store(){
+  const r=evaluate(), hs=hist(), d=today();
+  if(parseNum(A.height)>=100) LSset(K("height"),Math.round(parseNum(A.height)));
+  if(r.level==="red") LSset(K("docok"),false);
+  if(hs[0]&&hs[0].d===d) hs.shift();
+  hs.unshift({d,level:r.level,kl:r.kl,kr:r.kr,hp:A.heelpain==="yes"});
+  try{localStorage.setItem(K("hist"),JSON.stringify(hs.slice(0,30)))}catch(e){}
+}
+
+const LV={green:["Zelená","Členok v norme"],orange:["Oranžová","Obmedzená pohyblivosť"],red:["Červená","Najprv k lekárovi"]};
+const RISKS=[
+ ["Počas rastu","Rastový skok (zhruba 11–15 rokov)",[
+   "Kosti rastú rýchlejšie ako svaly a šľachy, takže obmedzenie sa v puberte zvyčajne zhoršuje.",
+   "Ak sa pohyblivosť nezlepší, skrátenie sa môže zafixovať. Strečing potom zaberá menej a prichádzajú na rad dlahy, sériové sádry alebo operačné predĺženie šľachy."]],
+ ["Chodidlo a kolená","Telo si chýbajúci pohyb v členku nájde inde",[
+   "Prepadá sa klenba (plochá noha), lebo chodidlo sa ohýba v strede namiesto v členku.",
+   "Chodidlá sa vytáčajú von a kolená sa pri státí zamykajú dozadu.",
+   "Preťažuje sa predná časť chodidla: tlak a bolesť pod prstami, otlaky."]],
+ ["Šport","Futbal, beh, skoky",[
+   "Kratší krok, horší odraz a zrýchlenie.",
+   "Vyššie riziko vyvrtnutia členka.",
+   "Bolesť päty pri športe (Severova choroba, typická pre vek 8–14 rokov) a bolesti kolien."]],
+ ["Dlhodobo","V dospelosti",[
+   "Opakované zápaly Achillovej šľachy a bolesť päty z plantárnej fasciitídy.",
+   "Pretrvávajúce problémy s chodidlami, ktoré sa riešia ťažšie ako teraz."]]
+];
+function risks(level){
+  if(level==="green") return "";
+  return `<section class="card">
+    <span class="who">Prečo to riešiť teraz</span>
+    <h2>Čo hrozí, ak sa to nerieši</h2>
+    <div class="nav"><button class="primary" id="playAnim">Prehrať animáciu so zvukom</button></div>
+    <div class="risks">${RISKS.map(([t,s,items])=>`<div class="risk"><b>${esc(t)}</b><small>${esc(s)}</small><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>
+    <div class="how"><b>Prečo sa oplatí začať hneď</b>Kým sa kosti ešte nedorástli, mäkké tkanivá na strečing reagujú najlepšie. Pri obmedzení zachytenom v tomto veku stačí väčšinou pravidelné cvičenie, prípadne nočná dlaha.${level==="red"?" Pri varovných znakoch však musí byť prvým krokom vyšetrenie, aby sa neprehliadla iná príčina.":""}</div>
+  </section>`;
+}
+const lbl=v=>({good:"10°+ za 90°",slight:"tesne za 90°",exact:"90°",under:"pod 90°"})[v]||"–";
+const histTable=hs=>`<div class="tbl"><table><thead><tr><th>Dátum</th><th>Výsledok</th><th>Ľavá</th><th>Pravá</th></tr></thead><tbody>${hs.map(x=>`<tr><td>${x.d.split("-").reverse().join(".")}</td><td>${LV[x.level][0]}</td><td>${x.kl} cm</td><td>${x.kr} cm</td></tr>`).join("")}</tbody></table></div>`;
+
+function resultView(){
+  const r=evaluate(), [name,head]=LV[r.level];
+  let body="";
+  if(r.level==="red") body=`<p>Skríning zachytil znaky, ktoré treba najprv vyšetriť. Tréning ostane zamknutý, kým lekár nepotvrdí, že je vhodný.</p>
+    <p><b>Kam:</b> detský ortopéd. Pri vysokej klenbe, slabosti, jednostrannom náleze alebo neskorom začiatku aj detský neurológ.</p>`;
+  else if(r.level==="orange") body=`<p>Pohyblivosť členka je obmedzená, varovné znaky sme nenašli. Odomkne sa denný tréning na asi 12 minút.</p>
+    <p><b>Odporúčanie:</b> kontrola u detského ortopéda. Ak predpíše vlastné cviky, nahradia predvolený program.</p>`;
+  else body=`<p>Testy neukázali obmedzenie. Tréning netreba.</p><p class="muted">Zopakujte o 3 mesiace, počas rastového skoku skôr.</p>`;
+  const list=(t,a)=>a.length?`<div class="q"><span>${t}</span><ul class="find">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
+  return `<section class="result ${r.level}"><span class="pill">${name}</span><h1>${head}</h1>${body}</section>${risks(r.level)}
+   <section class="card">
+     <h2>Východiskové meranie</h2>
+     <div class="stat"><div><small>Koleno k stene · ľavá</small><b>${r.kl} cm</b></div><div><small>Koleno k stene · pravá</small><b>${r.kr} cm</b></div></div>
+     <div class="tbl"><table><thead><tr><th>Špička k holeni</th><th>Ľavá</th><th>Pravá</th></tr></thead>
+       <tbody><tr><td>Vystreté koleno</td><td>${lbl(A.dfSL)}</td><td>${lbl(A.dfSR)}</td></tr>
+       <tr><td>Pokrčené koleno</td><td>${lbl(A.dfBL)}</td><td>${lbl(A.dfBR)}</td></tr></tbody></table></div>
+     <p class="note">Pásma pre koleno k stene (pod ${ktwLim()} cm obmedzené, ${ktwOk()} cm a viac v norme) sú orientačné. Dôležitejší je trend z týždenných meraní a rozdiel medzi nohami, ktorý by nemal byť 3 cm a viac.</p>
+   </section>
+   <section class="card">
+     <h2>Nálezy</h2>
+     ${list("Varovné znaky",r.red)}${list("Obmedzenie",r.lim)}${list("Poznámky",r.info)}
+     ${!r.red.length&&!r.lim.length&&!r.info.length?`<p class="muted">Bez nálezov.</p>`:""}
+     <div class="nav"><button class="ghost" id="back">Upraviť</button><button class="primary" id="home">Na prehľad</button></div>
+   </section>
+   <p class="note">Nie je to lekárske vyšetrenie. Výsledky sa ukladajú len v tomto prehliadači.</p>`;
+}
+
+/* ---------- ANIMÁCIA: Čo hrozí ---------- */
+const T_=(x,y,t,o="")=>`<text x="${x}" y="${y}" ${o} font-family="var(--f-display)" font-weight="800" font-size="15"${/fill=/.test(o)?"":' fill="var(--muted)"'} letter-spacing="1">${t}</text>`;
+const SCENES=[
+ {t:"Achillova šľacha",vo:["Skrátená Achillova šľacha nie je len o chôdzi po špičkách.","Pozri sa, čo sa môže stať, keď sa to nerieši."],
+  svg:`<line x1="20" y1="190" x2="300" y2="190" stroke="var(--line)" stroke-width="3"/>
+   <path d="M150 28 C116 60 114 112 140 140 L152 140 Z" fill="var(--line)"/>
+   <line x1="152" y1="20" x2="160" y2="170" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>
+   <path d="M136 188 Q132 170 148 166 L162 168 Q210 172 250 184 L252 190 L138 190 Z" fill="var(--ink)"/>
+   <line class="a-pulse" x1="140" y1="132" x2="141" y2="174" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+   <line x1="134" y1="152" x2="84" y2="118" stroke="var(--accent)" stroke-width="2"/>
+   ${T_(14,110,"ACHILLOVA ŠĽACHA",'fill="var(--accent)"')}`},
+ {t:"Rastový skok",vo:["Medzi jedenástym a pätnástym rokom rýchlo rastieš.","Kosti sa predlžujú rýchlejšie ako svaly a šľachy, takže šľacha je čoraz viac napnutá.","Ak sa to nerieši, skrátenie sa môže zafixovať. Potom už nepomôže len strečing, ale prídu dlahy, sádra alebo operácia."],
+  svg:`<line x1="20" y1="190" x2="300" y2="190" stroke="var(--line)" stroke-width="3"/>
+   <rect class="a-grow" x="50" y="40" width="34" height="150" rx="6" fill="var(--muted)"/>
+   <rect class="a-strain" x="110" y="120" width="16" height="70" rx="4" fill="var(--accent)"/>
+   ${T_(48,212,"KOSŤ")}${T_(98,212,"ŠĽACHA")}
+   <path d="M200 140 A50 50 0 0 1 300 140" fill="none" stroke="var(--line)" stroke-width="12"/>
+   <path d="M267 97 A50 50 0 0 1 300 140" fill="none" stroke="var(--bad)" stroke-width="12"/>
+   <line class="a-needle" x1="250" y1="140" x2="250" y2="98" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="250" cy="140" r="7" fill="var(--ink)"/>${T_(216,170,"NAPÄTIE")}`},
+ {t:"Chodidlo a kolená",vo:["Keď sa členok nevie ohnúť, telo si pohyb nájde inde.","Klenba sa prepadá, chodidlá sa vytáčajú von a kolená sa zamykajú dozadu.","Predná časť chodidla je preťažená a začne bolieť."],
+  svg:`<line x1="20" y1="190" x2="300" y2="190" stroke="var(--line)" stroke-width="3"/>
+   <line x1="74" y1="24" x2="82" y2="160" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>
+   <path class="a-archN" d="M40 180 Q55 160 85 158 Q150 118 215 158 Q255 168 280 180 L280 190 L40 190 Z" fill="var(--ink)"/>
+   <path class="a-archF" d="M40 180 Q55 170 85 170 Q150 166 215 170 Q255 174 280 180 L280 190 L40 190 Z" fill="var(--ink)"/>
+   <circle class="a-press" cx="232" cy="200" r="5" fill="var(--bad)"/><circle class="a-press" style="animation-delay:.3s" cx="250" cy="200" r="5" fill="var(--bad)"/><circle class="a-press" style="animation-delay:.6s" cx="268" cy="200" r="5" fill="var(--bad)"/>
+   ${T_(126,104,"KLENBA")}<line x1="150" y1="110" x2="150" y2="132" stroke="var(--muted)" stroke-width="2"/>${T_(200,218,"PREŤAŽENIE")}`},
+ {t:"Šport",vo:["V športe to spoznáš tiež.","Kratší krok, slabší odraz a pomalší štart.","Ľahšie si vyvrtneš členok a môže ťa bolieť päta alebo kolená."],
+  svg:`${T_(20,40,"KROK BEZ OBMEDZENIA")}<rect class="a-bar" x="20" y="48" width="280" height="18" fill="var(--ok)"/>
+   ${T_(20,96,"S OBMEDZENÍM")}<rect class="a-bar" style="animation-delay:.6s" x="20" y="104" width="186" height="18" fill="var(--warn)"/>
+   ${[[60,"ČLENOK"],[160,"PÄTA"],[260,"KOLENO"]].map(([x,l],i)=>`<circle class="a-ring" style="animation-delay:${i*.4}s" cx="${x}" cy="160" r="20" fill="none" stroke="var(--bad)" stroke-width="5"/><text x="${x}" y="168" text-anchor="middle" font-family="var(--f-display)" font-weight="800" font-size="22" fill="var(--bad)">!</text>${T_(x,204,l,'text-anchor="middle"')}`).join("")}`},
+ {t:"Dlhodobo",vo:["A v dospelosti?","Opakované zápaly Achillovej šľachy, bolesť päty a problémy s chodidlami, ktoré sa riešia oveľa ťažšie ako teraz."],
+  svg:`<line x1="30" y1="120" x2="295" y2="120" stroke="var(--line)" stroke-width="4"/>
+   ${[[40,"11 R.","TERAZ","var(--warn)"],[115,"15 R.","FIXÁCIA","var(--warn)"],[200,"25 R.","ZÁPALY","var(--bad)"],[282,"40 R.","BOLESŤ","var(--bad)"]].map(([x,y,l,c],i)=>`${T_(x,96,y,'text-anchor="middle"')}<circle class="a-tl" style="animation-delay:${.4+i*.9}s;--c:${c}" cx="${x}" cy="120" r="11" fill="${c}"/>${T_(x,156,l,'text-anchor="middle"')}`).join("")}`},
+ {t:"Teraz je najlepší čas",vo:["Dobrá správa: kým rastieš, šľacha reaguje na cvičenie najlepšie.","Stačí dvanásť minút denne. Poď na to."],
+  svg:`<path d="M110 28 C80 60 78 112 104 140 L116 140 Z" fill="var(--line)"/>
+   <rect class="a-heal" x="98" y="128" width="12" height="56" rx="4" fill="var(--ok)"/>
+   <line x1="20" y1="190" x2="300" y2="190" stroke="var(--line)" stroke-width="3"/>
+   <path class="a-check" d="M180 110 L208 138 L272 66" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+   <text x="226" y="178" text-anchor="middle" font-family="var(--f-display)" font-weight="800" font-size="26" fill="var(--ink)">12 MIN DENNE</text>`}
+];
+
+let P=null, AC=null, MUS=null, skVoice=null;
+function pickVoice(){try{return speechSynthesis.getVoices().find(v=>/^sk/i.test(v.lang))||null}catch(e){return null}}
+try{speechSynthesis.addEventListener("voiceschanged",()=>{skVoice=pickVoice();voiceNote()})}catch(e){}
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); return AC}
+function startMusic(){
+  if(!P||P.muted||MUS) return;
+  try{const a=ac(), g=a.createGain(), f=a.createBiquadFilter();
+    g.gain.setValueAtTime(0,a.currentTime); g.gain.linearRampToValueAtTime(.045,a.currentTime+1.5);
+    f.type="lowpass"; f.frequency.value=800; f.connect(g); g.connect(a.destination);
+    const ch=[[220,261.63,329.63],[174.61,220,261.63],[130.81,196,261.63],[196,246.94,293.66]];
+    const os=[0,1,2].map(()=>{const o=a.createOscillator();o.type="triangle";o.connect(f);o.start();return o});
+    let k=0; const step=()=>{const c=ch[k++%4]; os.forEach((o,j)=>o.frequency.setTargetAtTime(c[j],a.currentTime,.4))}; step();
+    MUS={g,os,iv:setInterval(step,4000)};
+  }catch(e){}
+}
+function stopMusic(){if(!MUS) return; const m=MUS; MUS=null; try{clearInterval(m.iv); m.g.gain.setTargetAtTime(0,AC.currentTime,.25); setTimeout(()=>m.os.forEach(o=>{try{o.stop()}catch(e){}}),1200)}catch(e){}}
+function whoosh(){
+  if(!P||P.muted) return;
+  try{const a=ac(), n=a.sampleRate*.5, b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+    const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain();
+    f.type="bandpass"; f.Q.value=1.2; f.frequency.setValueAtTime(300,a.currentTime); f.frequency.exponentialRampToValueAtTime(2400,a.currentTime+.45);
+    g.gain.value=.12; s.buffer=b; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+  }catch(e){}
+}
+function say(text,done){
+  const p=P, stg=document.getElementById("pStage"); if(stg) stg.classList.add("talking");
+  let fired=false; const d=()=>{if(fired)return;fired=true;if(stg)stg.classList.remove("talking");clearTimeout(p.safety);clearTimeout(p.timer);if(P===p)done()};
+  const words=text.split(/\s+/).length;
+  skVoice=skVoice||pickVoice();
+  if(skVoice){
+    try{const u=new SpeechSynthesisUtterance(text); u.voice=skVoice; u.lang=skVoice.lang; u.rate=.98; u.onend=d; u.onerror=d;
+      speechSynthesis.speak(u); P.safety=setTimeout(d,words*650+4000); return;}catch(e){}
+  }
+  P.timer=setTimeout(d,Math.max(2600,words*420));
+}
+function stopSpeech(){if(!P) return; const stg=document.getElementById("pStage"); if(stg) stg.classList.remove("talking"); P.tok++; clearTimeout(P.timer); clearTimeout(P.safety); clearTimeout(P.gap); try{speechSynthesis.cancel()}catch(e){}}
+function playLine(){
+  const sc=P.sc[P.i], tok=++P.tok;
+  document.getElementById("pSub").textContent=sc.vo[P.s];
+  say(sc.vo[P.s],()=>{
+    if(!P||tok!==P.tok||!P.playing) return;
+    if(++P.s<sc.vo.length) return playLine();
+    P.gap=setTimeout(()=>{
+      if(!P||tok!==P.tok||!P.playing) return;
+      if(P.i<P.sc.length-1){P.i++;P.s=0;scene();whoosh();playLine()}
+      else {P.playing=false;P.ended=true;stopMusic();ctl()}
+    },800);
+  });
+}
+const ICON={play:`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/></svg>`,
+ pause:`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4" y="3" width="4" height="14" fill="currentColor"/><rect x="12" y="3" width="4" height="14" fill="currentColor"/></svg>`};
+function voiceNote(){
+  const n=document.getElementById("pVoice"); if(!n) return;
+  if(!("speechSynthesis" in window)) n.textContent="Tento prehliadač nevie čítať nahlas. Animácia beží s titulkami.";
+  else if(!(skVoice||pickVoice())) n.textContent="Zariadenie nemá slovenský hlas, beží len s titulkami. Android: Nastavenia → Prevod textu na reč → Google → nainštalovať slovenčinu. iPhone: Nastavenia → Prístupnosť → Hovorený obsah → Hlasy → Slovenčina.";
+  else n.textContent="";
+}
+function scene(){
+  const sc=P.sc[P.i];
+  document.getElementById("pStage").innerHTML=`<span class="who">${P.i+1} / ${P.sc.length}</span><h2>${esc(sc.t)}</h2><svg viewBox="0 0 320 222" role="img" aria-label="${esc(sc.t)}">${sc.svg}</svg>`;
+  document.getElementById("pSegs").innerHTML=P.sc.map((_,i)=>`<i class="${i<=P.i?"on":""}"></i>`).join("");
+  document.getElementById("pSub").textContent=sc.vo[0];
+  ctl();
+}
+function ctl(){
+  const b=document.getElementById("pPlay");
+  b.innerHTML=P.playing?`${ICON.pause}<span>Pauza</span>`:`${ICON.play}<span>${P.ended?"Znova":"Prehrať"}</span>`;
+  document.getElementById("pPrev").disabled=P.i===0;
+  document.getElementById("pNext").disabled=P.i===P.sc.length-1;
+  document.getElementById("pMute").textContent=P.muted?"Hudba: vyp.":"Hudba: zap.";
+}
+function openPlayer(sc,label,onClose){
+  if(P||document.getElementById("player")) closePlayer();
+  if(!Array.isArray(sc)){sc=SCENES;label="Čo hrozí, ak sa to nerieši";onClose=null}
+  P={sc,i:0,s:0,tok:0,playing:false,muted:false,ended:false,onClose};
+  const d=document.createElement("div"); d.className="player"; d.id="player"; d.setAttribute("role","dialog"); d.setAttribute("aria-label",label);
+  d.innerHTML=`<div class="ptop"><div class="psegs" id="pSegs"></div><button class="ghost small" id="pClose">Zavrieť</button></div>
+    <div class="pstage" id="pStage"></div>
+    <p class="psub" id="pSub" aria-live="polite"></p>
+    <div class="pctl"><button class="ghost small" id="pPrev">Späť</button><button class="primary pplay" id="pPlay"></button><button class="ghost small" id="pNext">Ďalej</button><button class="ghost small" id="pMute"></button></div>
+    <p class="note pvoice" id="pVoice"></p>`;
+  document.body.appendChild(d); document.body.style.overflow="hidden";
+  scene(); voiceNote();
+  const $=id=>document.getElementById(id);
+  $("pPlay").onclick=()=>{
+    if(P.ended){P.ended=false;P.i=0;P.s=0;scene()}
+    P.playing=!P.playing;
+    if(P.playing){startMusic(); if(P.i===0&&P.s===0) whoosh(); playLine()} else {stopSpeech();stopMusic()}
+    ctl();
+  };
+  const jump=k=>{stopSpeech();P.i=Math.max(0,Math.min(P.sc.length-1,P.i+k));P.s=0;P.ended=false;scene();whoosh();if(P.playing)playLine()};
+  $("pPrev").onclick=()=>jump(-1); $("pNext").onclick=()=>jump(1);
+  $("pMute").onclick=()=>{P.muted=!P.muted; P.muted?stopMusic():(P.playing&&startMusic()); ctl()};
+  $("pClose").onclick=closePlayer;
+  d.addEventListener("keydown",e=>{if(e.key==="Escape")closePlayer()});
+  $("pPlay").focus();
+}
+function closePlayer(){stopSpeech();stopMusic();const d=document.getElementById("player");if(d)d.remove();document.body.style.overflow="";const cb=P&&P.onClose;P=null;if(cb)cb()}
+
+
+const SAMPLE={height:"146",ktwL1:"5.8",ktwL2:"6",ktwL3:"6.3",ktwR1:"7.5",ktwR2:"7.3",ktwR3:"7.8",freq:"often",since:"start",sides:"both",trend:"same",growth:"yes",sport:"yes",heelpain:"yes",pain:"no",cavus:"no",sprains:"no",weak:"no",dev:"yes",
+ heelwalk:"part",squat:"lift",dfSL:"exact",dfSR:"under",dfBL:"slight",dfBR:"exact",ktwL:"6",ktwR:"7.5"};
+function reload(){TEST=(()=>{try{return localStorage.getItem("achilles-mode")==="test"}catch(e){return location.hash==="#test"}})();
+  try{FAST=localStorage.getItem("achilles-test-fast")==="1"}catch(e){}
+  IDB.db=null; A=LS(K("draft"),{})||{}; view="home"; st=0; render(); window.scrollTo(0,0)}
+/* ---------- JOHNNY PAPAYA ---------- */
+function jBody(){
+  return `<g class="jall">
+  <ellipse cx="60" cy="146" rx="26" ry="3.5" fill="var(--line)"/>
+  <line x1="50" y1="122" x2="48" y2="137" stroke="var(--j-ink)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="70" y1="122" x2="72" y2="137" stroke="var(--j-ink)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M36 142 Q36 134 48 134 Q56 134 56 142 Z" fill="#ffffff" stroke="var(--j-ink)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 142 Q64 134 72 134 Q84 134 84 142 Z" fill="#ffffff" stroke="var(--j-ink)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="40" y1="139" x2="52" y2="139" stroke="var(--accent)" stroke-width="2.5"/><line x1="68" y1="139" x2="80" y2="139" stroke="var(--accent)" stroke-width="2.5"/>
+  <g class="jarmL"><line x1="28" y1="86" x2="15" y2="104" stroke="var(--j-ink)" stroke-width="5" stroke-linecap="round"/><circle cx="13" cy="107" r="6" fill="#ffffff" stroke="var(--j-ink)" stroke-width="2.5"/></g>
+  <g class="jarmR"><line x1="92" y1="86" x2="105" y2="104" stroke="var(--j-ink)" stroke-width="5" stroke-linecap="round"/><circle cx="107" cy="107" r="6" fill="#ffffff" stroke="var(--j-ink)" stroke-width="2.5"/></g>
+  <path d="M60 24 C46 6 34 8 30 13 C42 14 52 18 60 24Z" fill="var(--leaf)" stroke="var(--j-ink)" stroke-width="2"/>
+  <path d="M60 24 C88 6 92 12 92 14 C80 14 68 18 60 24Z" fill="var(--leaf)" stroke="var(--j-ink)" stroke-width="2"/>
+  <path d="M60 25 C55 13 57 4 63 1 C66 10 65 18 60 25Z" fill="var(--leaf)" stroke="var(--j-ink)" stroke-width="2"/>
+  <path d="M60 22 C88 22 98 60 96 90 C94 118 78 128 60 128 C42 128 26 118 24 90 C22 60 32 22 60 22 Z" fill="var(--papaya)" stroke="var(--j-ink)" stroke-width="2.5"/>
+  <ellipse cx="40" cy="64" rx="5" ry="15" fill="#ffffff" opacity=".28"/>
+  <ellipse cx="60" cy="104" rx="19" ry="16" fill="var(--papaya-light)" stroke="var(--papaya-dark)" stroke-width="2"/>
+  ${[[52,99],[60,96],[68,99],[55,108],[65,108],[60,113]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.2" ry="3" fill="var(--j-ink)"/>`).join("")}
+  <path d="M29 46 Q60 35 91 46 L92 54 Q60 43 28 54 Z" fill="var(--accent)" stroke="var(--j-ink)" stroke-width="2" stroke-linejoin="round"/>
+  <g class="jeyes"><ellipse cx="49" cy="66" rx="8" ry="9" fill="#ffffff" stroke="var(--j-ink)" stroke-width="2"/><ellipse cx="71" cy="66" rx="8" ry="9" fill="#ffffff" stroke="var(--j-ink)" stroke-width="2"/>
+    <circle cx="51" cy="67" r="3.6" fill="var(--j-ink)"/><circle cx="73" cy="67" r="3.6" fill="var(--j-ink)"/></g>
+  <path d="M42 56 L55 55" stroke="var(--j-ink)" stroke-width="3" stroke-linecap="round"/><path d="M65 55 L78 56" stroke="var(--j-ink)" stroke-width="3" stroke-linecap="round"/>
+  <path class="mC" d="M51 80 Q60 88 69 80" fill="none" stroke="var(--j-ink)" stroke-width="3" stroke-linecap="round"/>
+  <ellipse class="mO" cx="60" cy="83" rx="6.5" ry="5.5" fill="var(--j-ink)"/>
+  </g>`;
+}
+const jSvg=(state="",cls="")=>`<svg class="johnny ${state} ${cls}" viewBox="0 0 120 150" aria-hidden="true">${jBody()}</svg>`;
+const jIn=(x,y,w,state="")=>`<svg x="${x}" y="${y}" width="${w}" height="${w*1.25}" viewBox="0 0 120 150" class="johnny ${state}">${jBody()}</svg>`;
+
+/* úvodné predstavenie */
+const INTRO=[
+ {t:"Čau!",vo:["Čau, ja som Johnny Papaya.","Budem ťa sprevádzať celou appkou a pomôžem ti rozhýbať členky."],
+  svg:`${jIn(100,10,120,"waving")}`},
+ {t:"Skríning",vo:["Najprv spravíme skríning. Päť testov, asi desať minút, naboso.","Ty robíš testy, rodič meria a zapisuje."],
+  svg:`${jIn(0,60,110)}${["Dotazník","Po pätách","Drep","Špička k holeni","Koleno k stene"].map((l,i)=>`<rect x="132" y="${28+i*36}" width="22" height="22" rx="4" fill="none" stroke="var(--muted)" stroke-width="3"/>
+   <path class="a-tick" style="animation-delay:${.5+i*.7}s" d="M136 ${39+i*36} L142 ${45+i*36} L151 ${32+i*36}" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${T_(164,44+i*36,l.toUpperCase())}`).join("")}`},
+ {t:"Tréning",vo:["Potom každý deň asi dvanásť minút cvičenia.","Pred každou sériou odpočítam od desať a poviem ti, ktorou nohou ideš."],
+  svg:`${jIn(0,60,110)}<circle cx="230" cy="92" r="58" fill="none" stroke="var(--line)" stroke-width="12"/>
+   <circle class="a-ring2" cx="230" cy="92" r="58" fill="none" stroke="var(--warn)" stroke-width="12" stroke-dasharray="364" transform="rotate(-90 230 92)"/>
+   <text x="230" y="110" text-anchor="middle" font-family="var(--f-display)" font-weight="800" font-size="52" fill="var(--ink)">10</text>
+   <g class="a-swapA"><rect x="170" y="166" width="120" height="40" fill="var(--left)"/><text x="230" y="194" text-anchor="middle" font-family="var(--f-display)" font-weight="800" font-size="22" fill="var(--on-side)">ĽAVÁ NOHA</text></g>
+   <g class="a-swapB"><rect x="170" y="166" width="120" height="40" fill="var(--right)"/><text x="230" y="194" text-anchor="middle" font-family="var(--f-display)" font-weight="800" font-size="22" fill="var(--on-side)">PRAVÁ NOHA</text></g>`},
+ {t:"Kontrola",vo:["Počas tréningu ťa telefón občas náhodne odfotí a niekedy ťa poprosím o krátke video. Rodič to pozrie a tréning schváli.","A keď z appky odídeš, časovač sa zastaví. Takže žiadne triky."],
+  svg:`${jIn(0,60,110)}<rect x="180" y="20" width="96" height="176" rx="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+   <circle cx="228" cy="36" r="4" fill="var(--ink)"/><circle class="a-rec" cx="228" cy="108" r="22" fill="var(--bad)"/>
+   ${T_(228,160,"REC",'text-anchor="middle"')}
+   <circle class="a-pop" cx="290" cy="40" r="20" fill="var(--ok)"/><path class="a-pop" d="M280 40 L287 47 L300 33" fill="none" stroke="var(--surface)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`},
+ {t:"Ranky",vo:["Za každý tréning dostaneš XP.","Postupuješ od Rookie cez Pro až po Legend."],
+  svg:`${jIn(0,60,110)}<line x1="160" y1="200" x2="160" y2="24" stroke="var(--line)" stroke-width="6"/>
+   ${[["ROOKIE",196],["STARTER",156],["PRO",112],["ELITE",68],["LEGEND",26]].map(([l,y])=>`<line x1="152" y1="${y}" x2="168" y2="${y}" stroke="var(--muted)" stroke-width="4"/>${T_(180,y+6,l)}`).join("")}
+   <g class="a-climb"><circle cx="160" cy="196" r="10" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"/></g>`},
+ {t:"Odmeny",vo:["Za ranky, odznaky a hlavne za zlepšenie pohyblivosti dostaneš peniaze.","Spolu až tisíc eur."],
+  svg:`${jIn(0,60,110)}${[["RANKY",250,140],["ODZNAKY",250,200],["ZLEPŠENIE",500,260]].map(([l,v,x])=>`<rect class="a-vbar" x="${x-22}" y="${190-v*0.3}" width="44" height="${v*0.3}" fill="${v===500?"var(--ok)":"var(--accent)"}"/>
+   <text x="${x}" y="${182-v*0.3}" text-anchor="middle" font-family="var(--f-display)" font-weight="800" font-size="16" fill="var(--ink)">${v} €</text>${T_(x,212,l,'text-anchor="middle"')}`).join("")}`},
+ {t:"Meranie",vo:["Každý týždeň zmeriame, ako ďaleko dáš koleno k stene.","Za každý pol centimeter zlepšenia dostaneš odmenu, spolu až päťsto eur."],
+  svg:`${jIn(0,60,110)}<rect x="290" y="20" width="14" height="180" fill="var(--line)"/><line x1="130" y1="200" x2="304" y2="200" stroke="var(--line)" stroke-width="3"/>
+   <rect x="150" y="176" width="62" height="16" rx="4" fill="var(--muted)"/>
+   <rect class="a-bar" x="212" y="150" width="78" height="10" fill="var(--ok)"/>
+   ${T_(250,140,"+0,5 CM = ODMENA",'text-anchor="middle" fill="var(--ok)"')}`},
+ {t:"Poď na to",vo:["Tak poď na to. Začneme skríningom."],
+  svg:`${jIn(100,4,120,"cheer")}`}
+];
+function openIntro(){openPlayer(INTRO,"Ako funguje appka",()=>{LSset(K("introSeen"),true);render()})}
+
+/* dok so spinkou-sprievodcom */
+const J={k:null,closed:false};
+function jTip(){
+  if(view==="parent") return null;
+  if(view==="home"){
+    const hs=hist(), ss=sessions();
+    if(!LS(K("introSeen"),false)) return {k:"h-intro",st:"waving",t:"Čau, som Johnny Papaya! Pozri si, ako appka funguje.",a:["Pustiť predstavenie",openIntro]};
+    if(!hs.length) return {k:"h0",t:"Najprv spravíme skríning, nech viem, ako je na tom tvoj členok.",a:["Spraviť skríning",()=>{A={};save();st=0;go("screen")}]};
+    if(measDueNow()&&remind().meas) return {k:"hm"+today(),t:"Dnes je týždenné meranie koleno k stene. Zavolaj rodiča, nech ťa zmeria. Za každý pol centimeter zlepšenia je odmena."};
+    if(ss.some(s=>s.status==="pending")) return {k:"hp",t:"Tvoj tréning čaká na schválenie rodičom. Potom dostaneš XP."};
+    const C=ctx(), dn=stats(ss.filter(s=>s.status!=="rejected")).doneToday;
+    if(dn){ const n=todayCount(), mx=maxPerDay(), sr=`Séria: ${C.streak} ${C.streak===1?"deň":C.streak>=2&&C.streak<=4?"dni":"dní"} v rade.`;
+      return n<mx&&access().ok?{k:"hd"+n,t:`Dnes máš ${n}× hotovo. Ešte ${mx-n}× dnes ti pridá XP. ${sr}`,a:["Cvičiť znova",()=>{newTraining();go("train")}]}
+                           :{k:"hdx",t:`Dnes máš hotovo. ${sr} Zajtra pokračujeme.`}; }
+    if(access().ok) return {k:"ht",t:`Dnešný tréning ťa čaká. Asi ${Math.round(planSec/60)} minút a máš ďalšie XP.`,a:["Začať tréning",()=>{newTraining();go("train")}]};
+    return {k:"hx",t:"Tréning je zamknutý, kým lekár nepovolí cvičenie."};
+  }
+  if(view==="screen"){
+    const s=STEPS[st];
+    if(s.id==="result"){const l=(hist()[0]||{}).level; return {k:"sr"+l,st:l==="green"?"cheer":"",t:l==="red"?"Najprv k lekárovi. Keď povolí cvičenie, ideme na to.":l==="orange"?"Členok je stuhnutý, ale dá sa s tým niečo urobiť. Pozri si, čo hrozí.":"Členok je v norme. Paráda."}}
+    const m={intro:"Testy rob naboso. Ty cvičíš, rodič meria.",history:"Odpovedaj pravdivo, podľa toho vyhodnotím výsledok.",heel:"Špičky hore ako tučniak. Ruky nechaj dole.",squat:"Päty musia ostať na zemi.",df:"Toto robí rodič. Ty len ležíš a uvoľníš nohu.",wall:"Každú nohu zmeraj trikrát. Za každý pol centimeter zlepšenia je odmena."};
+    return {k:"s"+s.id,t:m[s.id]};
+  }
+  if(view==="train") return T.phase==="verify"?{k:"tv",t:"Kontrolné video! Opri telefón a nahraj sa."}
+    :T.phase==="ready"?{k:"tr",t:photoCfg().on?"Pred každou sériou odpočítam od desať. Telefón opri tak, aby ťa videl, občas ťa odfotí.":"Pred každou sériou odpočítam od desať. Sleduj, ktorá noha je na rade."}
+    :{k:"tt",t:"Ťahať má, bolieť nie. Keď bolí, povoľ."};
+  if(view==="done") return {k:"dn",t:"Ako to bolo? Povedz pravdu, podľa toho upravíme tréning."};
+  if(view==="gain") return {k:"gn"+(GAIN&&GAIN.pending),st:"cheer",t:GAIN&&GAIN.pending?"Hotovo! Teraz počkáme, kým rodič schváli tvoje video.":"Hotovo! XP sú pripísané."};
+  return null;
+}
+let jDock=null, jAct=null;
+function updateJohnny(){
+  if(!jDock){jDock=document.createElement("div");jDock.className="jdock";document.body.appendChild(jDock)}
+  const tip=jTip(); if(!tip){jDock.hidden=true;return} jDock.hidden=false;
+  if(tip.k!==J.k){J.k=tip.k;J.closed=false;jScrollY=scrollY}
+  jAct=tip.a?tip.a[1]:null;
+  jDock.innerHTML=`${J.closed?"":`<div class="jbub" role="status"><p>${esc(tip.t)}</p>
+     <div class="jrow">${tip.a?`<button class="primary small" id="jAct">${esc(tip.a[0])}</button>`:""}<button class="ghost small" id="jSay">Prečítať</button><button class="ghost small" id="jX" aria-label="Skryť bublinu">Skryť</button></div></div>`}
+    <button class="jbtn" id="jBtn" aria-label="Johnny Papaya, sprievodca">${jSvg(tip.st||"")}</button>`;
+  const $=id=>document.getElementById(id);
+  $("jBtn").onclick=()=>{J.closed=!J.closed;jScrollY=scrollY;updateJohnny()};
+  if($("jX")) $("jX").onclick=()=>{J.closed=true;updateJohnny()};
+  if($("jSay")) $("jSay").onclick=()=>speakT(tip.t,null,true);
+  if($("jAct")) $("jAct").onclick=()=>{J.closed=true;jAct&&jAct()};
+}
+let jScrollY=0;
+addEventListener("scroll",()=>{const y=scrollY; if(Math.abs(y-jScrollY)>120&&!J.closed&&jDock&&!jDock.hidden){J.closed=true;updateJohnny()} if(J.closed) jScrollY=y},{passive:true});
+function jTalk(on){const s=jDock&&jDock.querySelector(".johnny"); if(s) s.classList.toggle("talking",on)}
+
+/* ---------- PRIPOMIENKY ---------- */
+const pad2=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const RM_DEF={on:false,time:"17:00",meas:true};
+const remind=()=>({...RM_DEF,...(LS(K("remind"),{})||{})});
+function measDueDate(){
+  const b=baseline(); if(!b) return null;
+  const last=meas()[0]||hist()[0]; const d=new Date(last.d+"T12:00"); d.setDate(d.getDate()+7); return ymd(d);
+}
+const measDueNow=()=>{const d=measDueDate(); return !!d&&today()>=d};
+/* stav pre service worker (ten nevidí localStorage) */
+const SWDB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open("achilles-sw",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ async put(k,v){const d=await this.open();return new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,k);t.oncomplete=()=>{d.close();res()};t.onerror=()=>{d.close();res()}})},
+ async get(k){const d=await this.open();return new Promise(res=>{const r=d.transaction("s").objectStore("s").get(k);r.onsuccess=()=>{d.close();res(r.result)};r.onerror=()=>{d.close();res(null)}})}};
+function swState(){
+  const R=remind(), last=sessions().find(x=>x.status!=="rejected");
+  return {on:R.on,time:R.time,meas:R.meas,lastTrain:last?last.d:null,canTrain:!!access().ok&&(TEST||hist().length>0),measDue:measDueDate()};
+}
+const swReady=()=>("serviceWorker" in navigator)?Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),2500))]):Promise.resolve(null);
+const NTXT={train:["Achilles – tréning","Dnešný tréning ešte čaká. Asi 10 minút a +1 € za celý tréning."],meas:["Achilles – meranie","Dnes je týždenné meranie koleno k stene. Zavolaj rodiča."]};
+async function notifyNow(kind){
+  try{
+    if(!("Notification" in window)||Notification.permission!=="granted") return false;
+    const reg=await swReady(), [t,b]=NTXT[kind], o={body:b,icon:"icon-192.png",tag:"achilles-"+kind,renotify:true};
+    if(reg&&reg.showNotification) await reg.showNotification(t,o); else new Notification(t,o);
+    const f=(await SWDB.get("flags"))||{}; f[kind]=today(); await SWDB.put("flags",f);
+    return true;
+  }catch(e){return false}
+}
+let rmTimers=[], rmLast="";
+async function syncReminders(){
+  const st=swState(), js=JSON.stringify(st);
+  if(js===rmLast) return; rmLast=js;
+  try{await SWDB.put("state",st)}catch(e){}
+  rmTimers.forEach(clearTimeout); rmTimers=[];
+  if(!st.on||!("Notification" in window)||Notification.permission!=="granted") return;
+  const [h,m]=st.time.split(":").map(Number), at=new Date(); at.setHours(h,m,0,0);
+  const ms=at-Date.now(); if(ms<=0) return;
+  const f=(await SWDB.get("flags").catch(()=>null))||{};
+  if(st.canTrain&&st.lastTrain!==today()&&f.train!==today()) rmTimers.push(setTimeout(()=>{if(swState().lastTrain!==today()) notifyNow("train")},ms));
+  if(st.meas&&st.measDue&&today()>=st.measDue&&f.meas!==today()) rmTimers.push(setTimeout(()=>{if(measDueNow()) notifyNow("meas")},ms+2000));
+}
+function gcalLink(title,details,startDay,time,durMin,rrule){
+  const [h,m]=time.split(":").map(Number), s0=new Date(startDay+"T12:00"); s0.setHours(h,m,0,0);
+  const e0=new Date(s0.getTime()+durMin*60000), f=d=>`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+  let tz="Europe/Bratislava"; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&details="+encodeURIComponent(details)
+    +"&dates="+f(s0)+"/"+f(e0)+"&ctz="+encodeURIComponent(tz)+"&recur="+encodeURIComponent("RRULE:"+rrule);
+}
+function remindCard(){
+  const R=remind(), perm=("Notification" in window)?Notification.permission:"none", bg=LS(K("bgsync"),null);
+  const [h,m]=R.time.split(":").map(Number), past=new Date().getHours()*60+new Date().getMinutes()>=h*60+m;
+  const tStart=past?ymd(new Date(Date.now()+864e5)):today(), mDue=measDueDate();
+  const permTxt={granted:"povolené",denied:"zablokované v telefóne",default:"zatiaľ nepovolené",none:"tento prehliadač ich nepodporuje"}[perm];
+  return `<section class="card">
+     <span class="who">Pripomienky</span><h2>Tréning a meranie</h2>
+     <div class="rmrow"><div class="q"><span>Čas pripomienky</span><input id="rmTime" class="rmtime" type="time" value="${R.time}"></div>
+       <label class="chk"><input type="checkbox" id="rmMeas" ${R.meas?"checked":""}> <span>Pripomínať aj týždenné meranie${mDue?` (najbližšie ${fmtD(mDue)})`:""}</span></label></div>
+     <div class="q"><span>1. Upozornenia z aplikácie</span>
+       <p class="note">Stav: <b>${R.on&&perm==="granted"?"zapnuté":"vypnuté"}</b> · povolenie: ${permTxt}${R.on&&perm==="granted"?` · na pozadí: ${bg===true?"áno":"nie"}`:""}</p>
+       <div class="nav wrap3">${R.on&&perm==="granted"?`<button class="ghost small" id="rmOff">Vypnúť</button><button class="ghost small" id="rmTest">Skúšobné upozornenie</button>`:`<button class="primary small" id="rmOn">Zapnúť upozornenia</button>`}</div>
+       <p class="note">Presne v nastavený čas pripomenie, kým je aplikácia otvorená alebo v pozadí. Keď je úplne zavretá, Chrome ju kontroluje sám približne raz za niekoľko hodín, takže upozornenie môže prísť neskôr.</p>
+       <p class="hint" id="rmMsg" hidden></p></div>
+     <div class="q"><span>2. Google Kalendár (najspoľahlivejšie)</span>
+       <p class="note">Vytvorí opakovanú udalosť. Telefón pripomenie aj pri zavretej aplikácii. Po kliknutí ulož udalosť v Kalendári.</p>
+       <div class="nav wrap3"><a class="btnghost ghost small cal" target="_blank" rel="noopener" href="${gcalLink("Achilles – tréning","Denný tréning v aplikácii Achilles (asi 10 min). Celý tréning = +1 €.",tStart,R.time,15,"FREQ=DAILY")}">Denný tréning ${R.time}</a>
+       ${mDue?`<a class="btnghost ghost small cal" target="_blank" rel="noopener" href="${gcalLink("Achilles – meranie koleno k stene","Týždenné meranie v aplikácii Achilles: Rodičovská zóna → Týždenné meranie, 3 merania na nohu.",today()>mDue?today():mDue,R.time,15,"FREQ=WEEKLY")}">Meranie raz týždenne</a>`:`<span class="note">Meranie sa pridá po prvom skríningu.</span>`}</div>
+       <p class="note">Po zmene času pridaj udalosti znova a staré v Kalendári zmaž.</p></div>
+   </section>`;
+}
+function bindRemind($){
+  const save2=o=>{LSset(K("remind"),{...remind(),...o}); rmLast=""; render()};
+  const msg=t=>{const m=$("rmMsg"); if(m){m.textContent=t;m.hidden=false}};
+  $("rmTime").onchange=()=>{if(/^\d\d:\d\d$/.test($("rmTime").value)) save2({time:$("rmTime").value})};
+  $("rmMeas").onchange=()=>save2({meas:$("rmMeas").checked});
+  if($("rmOff")) $("rmOff").onclick=()=>save2({on:false});
+  if($("rmTest")) $("rmTest").onclick=async()=>{const ok=await notifyNow("train"); if(!ok) msg("Upozornenie sa nepodarilo zobraziť.")};
+  if($("rmOn")) $("rmOn").onclick=async()=>{
+    if(!("Notification" in window)) return msg("Tento prehliadač upozornenia nepodporuje. Použi Google Kalendár.");
+    let p=Notification.permission; try{ if(p==="default") p=await Notification.requestPermission() }catch(e){}
+    if(p!=="granted") return msg("Upozornenia sú zablokované. Telefón: Nastavenia → Aplikácie → Achilles (alebo Chrome) → Upozornenia → povoliť. Potom skús znova.");
+    let bg=false;
+    try{ const reg=await swReady(); if(reg&&reg.periodicSync){ let ok=true; try{const q=await navigator.permissions.query({name:"periodic-background-sync"}); ok=q.state==="granted"}catch(e){}
+      if(ok){ await reg.periodicSync.register("achilles-remind",{minInterval:3*3600*1000}); bg=true } } }catch(e){}
+    LSset(K("bgsync"),bg); save2({on:true});
+    try{ const reg=await swReady(), o={body:`Pripomeniem tréning každý deň o ${remind().time}.`,icon:"icon-192.png",tag:"achilles-on"};
+      if(reg&&reg.showNotification) reg.showNotification("Achilles – upozornenia zapnuté",o); else new Notification("Achilles – upozornenia zapnuté",o) }catch(e){}
+  };
+}
+/* ---------- RODIČ: PIN ---------- */
+const ph=x=>{let h=5381;for(const c of "achilles:"+x)h=((h<<5)+h+c.charCodeAt(0))|0;return String(h)};
+const hasPin=()=>!!LS(K("pin"),null);
+function askPin(cb,title="Potvrdenie rodičom"){
+  const pin=LS(K("pin"),null); if(!pin) return cb();
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="card" role="dialog" aria-label="${esc(title)}"><span class="who">Rodič</span><h2>${esc(title)}</h2>
+    <label class="lbl" for="pinIn">PIN</label><input id="pinIn" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <p class="hint" id="pinErr" hidden>Nesprávny PIN.</p>
+    <div class="nav"><button class="ghost" id="pinNo">Zrušiť</button><button class="primary" id="pinOk">Potvrdiť</button></div></div>`;
+  document.body.appendChild(m); const i=m.querySelector("#pinIn"); i.focus();
+  const ok=()=>{ if(ph(i.value)===pin){m.remove();cb()} else {m.querySelector("#pinErr").hidden=false;i.value="";i.focus()} };
+  m.querySelector("#pinOk").onclick=ok; i.onkeydown=e=>{if(e.key==="Enter")ok(); if(e.key==="Escape")m.remove()};
+  m.querySelector("#pinNo").onclick=()=>m.remove();
+}
+/* videá v IndexedDB (len v tomto prehliadači) */
+const IDB={db:null,
+ open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);try{const r=indexedDB.open(TEST?"achilles-test":"achilles",1);r.onupgradeneeded=()=>r.result.createObjectStore("v");r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ async put(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction("v","readwrite");t.objectStore("v").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+ async get(k){const d=await this.open();return new Promise((res,rej)=>{const r=d.transaction("v").objectStore("v").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async del(k){try{const d=await this.open();return new Promise(res=>{const t=d.transaction("v","readwrite");t.objectStore("v").delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}catch(e){}}
+};
+const VMODES=[["auto","Prvých 14 dní (odporúčané)"],["on","Vždy"],["off","Vypnuté"]];
+function verifyOn(){
+  const m=LS(K("verify"),"auto"); if(m==="on") return true; if(m==="off") return false;
+  const ss=sessions().filter(s=>s.status!=="rejected"); if(!ss.length) return true;
+  return dayDiff(today(),ss[ss.length-1].d)<14;
+}
+/* ---------- KONTROLNÉ FOTKY ---------- */
+const PH_DEF={on:true,n:2};
+const photoCfg=()=>({...PH_DEF,...(LS(K("photo"),{})||{})});
+let camOK=null;
+async function camPermission(){
+  // volá sa z ťuknutia na Štart: raz si vypýta povolenie kamery a hneď ju vypne
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camOK=false;return false}
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}); st.getTracks().forEach(t=>t.stop()); camOK=true}catch(e){camOK=false}
+  return camOK;
+}
+async function snapPhoto(meta){
+  if(document.hidden||camOK===false) {T.photoFail=(T.photoFail||0)+1; return}
+  let st=null;
+  try{
+    st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+    const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.srcObject=st; await v.play();
+    await new Promise(r=>setTimeout(r,1200)); // expozícia kamery sa ustáli
+    const w=480, h=Math.round(w*(v.videoHeight||480)/(v.videoWidth||640)), c=document.createElement("canvas"); c.width=w; c.height=h;
+    const g=c.getContext("2d"); g.drawImage(v,0,0,w,h);
+    const bl=await new Promise(r=>c.toBlob(r,"image/jpeg",.72));
+    const id="p"+Date.now(); await IDB.put(id,bl);
+    (T.photos=T.photos||[]).push({id,...meta,t:new Date().toTimeString().slice(0,5)});
+    phToast();
+  }catch(e){T.photoFail=(T.photoFail||0)+1}
+  finally{if(st) st.getTracks().forEach(t=>t.stop())}
+}
+function phToast(){try{const d=document.createElement("div");d.className="phtoast";d.textContent="Kontrolná fotka uložená";document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}catch(e){}}
+function newTraining(){
+  buildPlan();
+  const timed=PLAN.map((p,i)=>EX[p.ei].dur?i:-1).filter(i=>i>=0);
+  T={i:0,phase:"ready",left:0,end:0,run:false,spoken:true,check:verifyOn()?timed[Math.floor(Math.random()*timed.length)]:-1,vid:null,vidDone:false,novid:false,away:0,awayMsg:false,photos:[],photoFail:0,photoAt:[]};
+  const pc=photoCfg();
+  if(pc.on){ const pool=timed.filter(i=>i!==T.check); for(let k=0;k<Math.min(pc.n,pool.length);k++){ const j=Math.floor(Math.random()*pool.length); T.photoAt.push(pool.splice(j,1)[0]) } }
+}
+/* ---------- TRÉNING ---------- */
+const EX=[
+ {name:"Lýtko pri stene",tag:"Vystreté koleno",sets:3,dur:30,sides:true,back:true,
+  how:["Ruky na stenu, cvičená noha vzadu asi na dĺžku chodidla a pol.","Zadné koleno vystreté, päta celá na zemi, špička smeruje rovno k stene, nie von.","Klenba nepadá dnu. Posuň boky dopredu, kým cítiš ťah v lýtku. Nehupkaj."]},
+ {name:"Achilovka pri stene",tag:"Pokrčené koleno",sets:3,dur:30,sides:true,back:true,
+  how:["Rovnaká pozícia, zadná noha o pol kroku bližšie k stene.","Pokrč obe kolená a zadné tlač dopredu nad prsty, päta ostáva na zemi.","Ťah cítiš nižšie, tesne nad pätou."]},
+ {name:"Päty zo schodu",tag:"Obe nohy",sets:2,dur:30,sides:false,heelLoad:true,
+  how:["Stoj prednou časťou chodidiel na hrane najnižšieho schodu, drž sa zábradlia.","Pomaly spusti päty pod úroveň schodu a vydrž, bez hupkania.","Kolená vystreté. Ak ťa bolí päta, tento cvik preskoč."]},
+ {name:"Chôdza po pätách",tag:"Rozcvička a posilnenie predkolenia",sets:2,reps:"20 krokov",sides:false,
+  how:["Naboso, špičky a prsty čo najvyššie, kolená vystreté.","20 krokov dopredu, potom ťukni Hotovo. Zahreje lýtka pred strečingom."]},
+ {name:"Drep s pätami dole",tag:"Výdrž",sets:3,dur:20,sides:false,
+  how:["Chodidlá na šírku ramien, hlboký drep, päty celé na zemi, chrbát rovno.","Kolená smerujú nad prsty. Ak to nejde, drž sa zárubne dverí alebo stola."]}
+];
+const REST=10;
+const D=ex=>TEST&&FAST?3:ex.dur, RST=()=>TEST&&FAST?2:REST;
+let PLAN=[], planSec=0, SKIP=new Set();
+function buildPlan(){
+  SKIP=new Set(); const lastS=(typeof hist==="function"&&hist()[0])||{};
+  if(lastS.hp) EX.forEach((e,i)=>{if(e.heelLoad) SKIP.add(i)});
+  PLAN=[]; EX.forEach((e,ei)=>{ if(SKIP.has(ei)) return; for(let s=1;s<=e.sets;s++){(e.sides?["L","R"]:[null]).forEach(side=>PLAN.push({ei,set:s,side}))}});
+  planSec=PLAN.reduce((t,p)=>t+(EX[p.ei].dur||15)+REST,0);
+}
+
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const sessions=()=>LS(K("sessions"),[]);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const dayDiff=(a,b)=>Math.round((new Date(a+"T12:00")-new Date(b+"T12:00"))/864e5);
+function stats(ss){
+  const days=[...new Set(ss.map(s=>s.d))].sort().reverse();
+  let streak=0;
+  if(days.length&&dayDiff(today(),days[0])<=1){streak=1;for(let i=1;i<days.length&&dayDiff(days[i-1],days[i])===1;i++)streak++;}
+  const week=days.filter(d=>dayDiff(today(),d)<7).length;
+  return {streak,week,total:days.length,doneToday:days[0]===today()};
+}
+function baseline(){const hs=hist(); return hs.length?hs[hs.length-1]:null}
+const meas=()=>LS(K("meas"),[]);
+function gainSeries(){
+  const b=baseline(); if(!b) return []; const bv=(b.kl+b.kr)/2;
+  return [...hist().slice(0,-1),...meas()].map(m=>({d:m.d,g:(m.kl+m.kr)/2-bv})).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+}
+// Zlepšenie sa počíta, až keď ho potvrdia 2 merania po sebe (menšia z dvojice), najlepšia takáto dvojica
+function bestGain(){const s=gainSeries(); let g=0; for(let i=1;i<s.length;i++) g=Math.max(g,Math.min(s[i-1].g,s[i].g)); return Math.round(g*100)/100}
+function access(){
+  if(TEST) return {ok:true,reason:"test"};
+  const last=hist()[0];
+  if(!last) return {ok:false,reason:"none"};
+  if(last.level==="orange") return {ok:true};
+  if(last.level==="red") return {ok:!!LS(K("docok"),false),reason:"red"};
+  return {ok:true,reason:"green"};
+}
+
+/* ---------- ILUSTRÁCIE ---------- */
+const pl=(pts,c="var(--ink)",w=9)=>`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const hd=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--ink)"/>`;
+const ar=(d,id)=>`<path d="${d}" fill="none" stroke="var(--warn)" stroke-width="3.5" stroke-linecap="round" marker-end="url(#${id})"/>`;
+const GROUND=`<line x1="8" y1="147" x2="192" y2="147" stroke="var(--line)" stroke-width="3"/>`;
+const WALL=`<rect x="172" y="8" width="12" height="139" fill="var(--line)"/>`;
+const FIGS=[
+ id=>WALL+GROUND+pl("100,82 62,140")+pl("54,144 80,144",undefined,7)+pl("77,117 64,137","var(--accent)",11)
+   +pl("100,82 132,108 128,141")+pl("124,144 148,144",undefined,7)+pl("100,82 136,44")+hd(146,32)+pl("134,48 172,50",undefined,7)
+   +ar("M84 66 Q98 56 114 60",id),
+ id=>WALL+GROUND+pl("104,84 90,114 76,141")+pl("70,144 94,144",undefined,7)+pl("84,126 77,139","var(--accent)",11)
+   +pl("104,84 134,108 130,141")+pl("126,144 150,144",undefined,7)+pl("104,84 138,46")+hd(148,34)+pl("136,50 172,50",undefined,7)
+   +ar("M66 96 Q74 110 86 108",id),
+ id=>GROUND+`<rect x="80" y="112" width="112" height="35" fill="var(--line)"/><line x1="168" y1="40" x2="168" y2="112" stroke="var(--muted)" stroke-width="4"/>`
+   +pl("86,62 79,116")+pl("72,125 79,116 101,112",undefined,7)+pl("82,88 79,110","var(--accent)",11)
+   +pl("86,62 88,26")+hd(90,14)+pl("88,32 122,46 166,48",undefined,7)+ar("M58 100 L58 126",id),
+ id=>GROUND+pl("100,72 112,104 120,136")+pl("116,145 120,136 140,128",undefined,7)+pl("113,107 119,130","var(--accent)",11)
+   +pl("100,72 92,104 82,136")+pl("78,145 82,136 100,130",undefined,7)+pl("100,72 102,28")+hd(104,15)
+   +pl("102,34 88,58 82,74",undefined,7)+pl("102,34 116,56 126,68",undefined,7)+ar("M152 142 Q162 128 152 114",id),
+ id=>GROUND+pl("90,144 122,144",undefined,7)+pl("100,140 126,110")+pl("104,135 118,119","var(--accent)",11)
+   +pl("126,110 86,114")+pl("86,114 104,66")+hd(112,53)+pl("102,72 134,84 154,84",undefined,7)+ar("M64 90 L64 118",id)
+];
+function figSvg(i,cls=""){
+  const id=`ah${i}${cls}`;
+  return `<svg class="${cls}" viewBox="0 0 200 160" role="img" aria-label="${esc(EX[i].name)}"><defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--warn)"/></marker></defs>${EX[i].fig(id)}</svg>`;
+}
+
+/* ---------- MOTIVÁCIA ---------- */
+// [XP, názov, odmena €] – prahy ≈ počet tréningov × 180 XP, Legend ≈ 100 tréningov
+const RANKS=[[0,"Rookie",0],[540,"Starter",3],[1260,"Challenger",7],[2160,"Contender",12],[3600,"Semi-Pro",18],[5400,"Pro",25],[7560,"All-Star",30],[10080,"Elite",40],[13500,"Champion",55],[18000,"Legend",60]];
+const CM_STEPS=[[0.5,20],[1,30],[1.5,40],[2,60],[2.5,70],[3,80],[3.5,100],[4,100]];
+const eur=n=>`${n} €`;
+const WEEK_GOAL=5;
+const rankOf=xp=>RANKS.reduce((r,[t],i)=>xp>=t?i:r,0);
+const okS=s=>!s.status||s.status==="ok";
+const maxPerDay=()=>LS(K("maxday"),2);
+const todayCount=()=>sessions().filter(s=>s.d===today()&&s.status!=="rejected").length;
+function ctx(withPending=false){
+  const ss=sessions().filter(s=>withPending?s.status!=="rejected":okS(s)), asc=ss.slice().reverse(), MAXD=maxPerDay();
+  let xp=0,streak=0,lastD=null,best=0,full=0,early=0,total=0,cnt=0;
+  for(const s of asc){
+    let bonus=0;
+    if(s.d===lastD){ if(++cnt>MAXD) continue; }          // nad denný limit sa nepočíta
+    else { cnt=1; streak=lastD&&dayDiff(s.d,lastD)===1?streak+1:1; lastD=s.d; bonus=Math.min(streak,10)*5; } // bonus za sériu len 1× denne
+    xp+=s.sets*5+(s.sets>=s.of?50:0)+bonus; total++; best=Math.max(best,streak);
+    if(s.sets>=s.of) full++; if(s.h!=null&&s.h<8) early++;
+  }
+  const gain=bestGain();
+  return {...stats(ss),total,xp,best,full,early,gain};
+}
+// [ikona, názov, popis, podmienka, odmena €, opakovaný max. počet]
+// Spolu: ranky 250 € + odznaky 150 € + Bez skratiek 100 × 1 € + zlepšenie 500 € = 1 000 €
+const FULL_EUR=1, FULL_MAX=100;
+const BADGES=[
+ ["1","Prvý krok","Prvý tréning",c=>c.total>=1,1],
+ ["100%","Bez skratiek",`${FULL_EUR} € za každý celý tréning bez preskočenia`,c=>c.full>=1,FULL_EUR,FULL_MAX],
+ ["AM","Ranné vtáča","Tréning pred 8:00",c=>c.early>=1,1],
+ ["3D","Rozbeh","3 dni v rade",c=>c.best>=3,2],
+ ["7D","Týždeň v kuse","7 dní v rade",c=>c.best>=7,5],
+ ["14D","Dva týždne","14 dní v rade",c=>c.best>=14,10],
+ ["30D","Mesiac","30 dní v rade",c=>c.best>=30,25],
+ ["10","Desiatka","10 tréningov",c=>c.total>=10,3],
+ ["25","Štvrťstovka","25 tréningov",c=>c.total>=25,8],
+ ["50","Päťdesiatka","50 tréningov",c=>c.total>=50,15],
+ ["75","Sedemdesiatpäťka","75 tréningov",c=>c.total>=75,30],
+ ["100","Stovka","100 tréningov",c=>c.total>=100,50]
+];
+const bMax=b=>b[4]*(b[5]||1);
+const bCount=(b,C)=>b[5]?Math.min(b[5],C.full):(b[3](C)?1:0);
+function earned(C){
+  const out=[], r=rankOf(C.xp);
+  for(let i=1;i<=r;i++) out.push({id:"r"+i,label:`Rank ${RANKS[i][1]}`,eur:RANKS[i][2]});
+  BADGES.forEach(b=>{
+    if(b[5]){ for(let k=1;k<=bCount(b,C);k++) out.push({id:"b"+b[0]+"#"+k,grp:"b"+b[0],label:`Odznak ${b[1]}`,eur:b[4]}); }
+    else if(b[3](C)) out.push({id:"b"+b[0],label:`Odznak ${b[1]}`,eur:b[4]});
+  });
+  CM_STEPS.forEach(([v,e])=>{if(C.gain>=v-1e-9) out.push({id:"cm"+v,label:`Zlepšenie +${String(v).replace(".",",")} cm`,eur:e})});
+  return out;
+}
+// zoskupí opakované odmeny do jedného riadku
+function ledgerRows(E,PAID){
+  const rows=[], g={};
+  E.forEach(x=>{
+    if(!x.grp){rows.push({ids:[x.id],label:x.label,eur:x.eur,paidIds:PAID[x.id]?[x.id]:[],date:PAID[x.id]});return}
+    let r=g[x.grp]; if(!r){r=g[x.grp]={ids:[],label:x.label,eur:0,paidIds:[],rep:true};rows.push(r)}
+    r.ids.push(x.id); r.eur+=x.eur; if(PAID[x.id]){r.paidIds.push(x.id);r.date=PAID[x.id]}
+  });
+  return rows;
+}
+const sumEur=E=>E.reduce((t,x)=>t+x.eur,0);
+const MAX_EUR=RANKS.reduce((t,r)=>t+r[2],0)+BADGES.reduce((t,b)=>t+bMax(b),0)+CM_STEPS.reduce((t,x)=>t+x[1],0);
+const badgeSvg=(t,on)=>`<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M30 3 L56 18 L56 48 L30 63 L4 48 L4 18 Z" fill="${on?"var(--accent)":"none"}" stroke="${on?"var(--accent)":"var(--line)"}" stroke-width="3" stroke-linejoin="round"/><text x="30" y="${t.length>3?39:41}" text-anchor="middle" font-family="var(--f-display)" font-weight="800" font-size="${t.length>3?15:t.length>2?17:21}" fill="${on?"var(--accent-ink)":"var(--muted)"}">${t}</text></svg>`;
+function weekDots(ss){
+  const days=new Set(ss.map(s=>s.d)), now=new Date(), dow=(now.getDay()+6)%7; let n=0;
+  const html=["Po","Ut","St","Št","Pi","So","Ne"].map((nm,i)=>{const d=new Date(now);d.setDate(now.getDate()-dow+i);
+    const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;const on=days.has(k);if(on)n++;
+    return `<div class="dot${on?" on":""}${i===dow?" now":""}"><i></i><span>${nm}</span></div>`}).join("");
+  return {html,n};
+}
+function rankBlock(xp){
+  const r=rankOf(xp), cur=RANKS[r], nx=RANKS[r+1];
+  const pct=nx?Math.round((xp-cur[0])/(nx[0]-cur[0])*100):100;
+  return `<div class="rank"><div><small>Rank ${r+1}/${RANKS.length}</small><b>${cur[1]}</b></div><div class="xp"><b>${xp}</b><small>XP</small></div></div>
+    <div class="xpbar"><i style="width:${pct}%"></i></div>
+    <p class="note">${nx?`Do ranku <b>${nx[1]}</b> chýba ${nx[0]-xp} XP (približne ${Math.ceil((nx[0]-xp)/180)} tréningov). Odmena <b>${eur(nx[2])}</b>.`:"Najvyšší rank."}</p>`;
+}
+
+let PARENT_OK=false;
+const fmtD=d=>d.split("-").reverse().join(".");
+const dec=x=>String(x).replace(".",",");
+function nextGoals(C){
+  const g=[], r=rankOf(C.xp), nx=RANKS[r+1];
+  if(nx) g.push({l:`Rank ${nx[1]}`,p:(C.xp-RANKS[r][0])/(nx[0]-RANKS[r][0]),t:`${C.xp-RANKS[r][0]} / ${nx[0]-RANKS[r][0]} XP`,e:nx[2]});
+  BADGES.forEach(([ic,n,d,f,e])=>{
+    const B=BADGES.find(z=>z[0]===ic);
+    if(B[5]){ const n2=Math.min(B[5],C.full); if(n2<B[5]) g.push({l:`Celý tréning bez preskočenia`,p:.95,t:`${n2}× získané, ďalší celý tréning`,e}); return; }
+    if(f(C)) return; let m;
+    if((m=/^(\d+)D$/.exec(ic))) g.push({l:`Odznak ${n}`,p:C.streak/+m[1],t:`${C.streak} / ${m[1]} dní v rade`,e});
+    else if(/^\d+$/.test(ic)) g.push({l:`Odznak ${n}`,p:C.total/+ic,t:`${C.total} / ${ic} tréningov`,e});
+    else g.push({l:`Odznak ${n}`,p:.9,t:d,e});
+  });
+  const cm=CM_STEPS.find(([v])=>C.gain<v-1e-9);
+  if(cm) g.push({l:`Zlepšenie +${dec(cm[0])} cm`,p:Math.max(0,C.gain)/cm[0],t:`${dec(Math.max(0,C.gain).toFixed(1))} / ${dec(cm[0])} cm`,e:cm[1]});
+  return g.sort((a,b)=>b.p-a.p).slice(0,3);
+}
+function ringSvg(p,label){
+  const r=40,c=2*Math.PI*r;
+  return `<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
+   <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}" transform="rotate(-90 50 50)"/>
+   <text x="50" y="58" text-anchor="middle" font-family="var(--f-display)" font-weight="800" font-size="26" fill="var(--ink)">${label}</text></svg>`;
+}
+function chartSvg(){
+  const b=baseline(); if(!b) return "";
+  const pts=[{d:b.d,v:(b.kl+b.kr)/2,b:1},...[...hist().slice(0,-1),...meas()].map(m=>({d:m.d,v:(m.kl+m.kr)/2}))].sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:(y.b||0)-(x.b||0));
+  if(pts.length<2) return `<p class="note">Graf sa ukáže po prvom týždennom meraní. Východisko: ${dec(r1(pts[0].v))} cm ≈ ${degOf(pts[0].v)}°.</p>`;
+  const W=320,Hh=170,L=34,R=12,T=14,B=26, ok=ktwOk(), lim=ktwLim();
+  const vs=pts.map(p=>p.v), lo=Math.floor(Math.min(...vs,lim)-1), hi=Math.ceil(Math.max(...vs,ok)+1);
+  const X=i=>L+(W-L-R)*(pts.length===1?0:i/(pts.length-1)), Y=v=>T+(Hh-T-B)*(1-(v-lo)/(hi-lo));
+  const ticks=[]; for(let v=lo;v<=hi;v++) if((hi-lo)<=8||v%2===0) ticks.push(v);
+  const last=pts[pts.length-1];
+  return `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Vývoj testu koleno k stene">
+    <rect x="${L}" y="${T}" width="${W-L-R}" height="${Y(ok)-T}" fill="var(--ok-soft)"/>
+    ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v}</text>`).join("")}
+    <text x="${W-R-4}" y="${T+12}" text-anchor="end" font-size="10" font-weight="700" fill="var(--ok)">NORMA od ${dec(ok)} cm</text>
+    <line x1="${L}" x2="${W-R}" y1="${Y(pts[0].v)}" y2="${Y(pts[0].v)}" stroke="var(--muted)" stroke-dasharray="4 4"/>
+    <polyline points="${pts.map((p,i)=>`${X(i)},${Y(p.v)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${i===pts.length-1?5.5:3.5}" fill="${i===pts.length-1?"var(--accent)":"var(--surface)"}" stroke="var(--accent)" stroke-width="2"/>`).join("")}
+    <text x="${L}" y="${Hh-8}" font-size="10" fill="var(--muted)">${fmtD(pts[0].d)}</text>
+    <text x="${W-R}" y="${Hh-8}" text-anchor="end" font-size="10" fill="var(--muted)">${fmtD(last.d)}</text>
+  </svg>`;
+}
+
+/* ---------- PREHĽAD PRE SYNA ---------- */
+function renderHome(){
+  document.getElementById("stepLabel").textContent="Prehľad";
+  buildPlan();
+  const hs=hist(), last=hs[0], ss=sessions(), C=ctx(), ac=access(), W=weekDots(ss.filter(okS));
+  const doneT=stats(ss.filter(s=>s.status!=="rejected")).doneToday, nToday=todayCount(), mx=maxPerDay();
+  const pend=ss.filter(s=>s.status==="pending").length;
+  const painRun=ss.length>=2&&ss.slice(0,2).every(s=>s.pain==="hurt");
+  const PAID=LS(K("paid"),{}), E=earned(C), tot=E.reduce((t,x)=>t+x.eur,0), paid=E.filter(x=>PAID[x.id]).reduce((t,x)=>t+x.eur,0);
+  const r=rankOf(C.xp), nx=RANKS[r+1], rp=nx?(C.xp-RANKS[r][0])/(nx[0]-RANKS[r][0]):1;
+  const day=new Date().toLocaleDateString("sk-SK",{weekday:"long",day:"numeric",month:"numeric"});
+  let hero;
+  if(ac.reason==="none") hero=`<h1>Najprv skríning</h1><p>Päť testov, asi 10 minút. Podľa výsledku sa odomkne tréning.</p>
+     <div class="nav"><button class="primary big" id="newScreen">Spraviť skríning</button></div>`;
+  else if(ac.reason==="red"&&!ac.ok) hero=`<h1>Najprv lekár</h1><p>Skríning zachytil znaky, ktoré má vidieť lekár. Tréning sa odomkne, keď rodič v rodičovskej zóne potvrdí, že lekár cvičenie povolil.</p>`;
+  else hero=`<h1>${doneT?(nToday<mx?`Dnes ${nToday}× hotovo`:"Dnes hotovo"):"Dnešný tréning"}</h1>
+     <p class="sub">${EX.length-SKIP.size} cvikov · ${PLAN.length} sérií · asi ${Math.round(planSec/60)} min${doneT&&nToday<mx?` · ďalší tréning dnes ešte pridá XP`:""}</p>
+     ${C.full<FULL_MAX?`<p class="fullnote">Celý tréning bez preskočenia = <b>+${eur(FULL_EUR)}</b></p>`:""}
+     ${painRun?`<div class="warnbox">Posledné 2 tréningy bolestivé. Povedz to rodičovi, treba sa poradiť s ortopédom.</div>`:""}
+     <div class="nav"><button class="${doneT&&nToday>=mx?"ghost":"primary"} big" id="startTrain">${doneT?"Cvičiť znova":"Začať tréning"}</button></div>
+     <details class="set"><summary>Čo ťa čaká</summary><div class="plan">${EX.map((e,i)=>`<div class="${SKIP.has(i)?"skip":""}"><span class="pi">${figSvg(i,"thumb")}${esc(e.name)}</span><span>${SKIP.has(i)?"vynechané":`${e.sets} × ${e.reps||e.dur+" s"}${e.sides?" / noha":""}`}</span></div>`).join("")}</div></details>`;
+  const goals=nextGoals(C);
+  const nB=BADGES.filter(b=>b[3](C)).length;
+  el.innerHTML=`
+   <section class="card hero">
+     <div class="herotop"><span class="who">${esc(day)}</span><span class="chips">${measDueNow()?`<span class="chip meas">Dnes meranie s rodičom</span>`:""}${pend?`<span class="chip warn">${pend} ${pend===1?"tréning čaká":"tréningy čakajú"} na schválenie</span>`:""}</span></div>
+     ${hero}
+     <div class="q"><span>Týždeň ${W.n}/${WEEK_GOAL}</span><div class="dots">${W.html}</div></div>
+   </section>
+
+   <div class="tiles">
+     <div class="tile"><small>Dní v rade</small><b>${C.streak}</b><span>rekord ${C.best}</span></div>
+     <div class="tile"><small>Tréningy</small><b>${C.total}</b><span>spolu</span></div>
+     <div class="tile"><small>Zlepšenie</small><b>${C.gain>0?"+":""}${dec(C.gain.toFixed(1))}</b><span>cm potvrdené</span></div>
+   </div>
+
+   <section class="card rankcard">
+     ${ringSvg(rp,r+1)}
+     <div class="rinfo"><small>Rank ${r+1} z ${RANKS.length}</small><b>${RANKS[r][1]}</b>
+       <span>${C.xp} XP${nx?` · do ${nx[1]} chýba ${nx[0]-C.xp} XP`:""}</span>
+       ${nx?`<span class="rnext">Ďalší rank = <b>${eur(nx[2])}</b></span>`:""}</div>
+   </section>
+
+   <section class="card">
+     <div class="moneyhead"><div><small class="lbl">Zarobené</small><div class="money">${eur(tot)}</div></div>
+       <div class="due-box"><small class="lbl">Na vyplatenie</small><b>${eur(tot-paid)}</b></div></div>
+     <div class="mbar"><i class="paid" style="width:${paid/MAX_EUR*100}%"></i><i class="due" style="width:${(tot-paid)/MAX_EUR*100}%"></i></div>
+     <p class="note">${tot} z ${MAX_EUR} € · vyplatené ${eur(paid)}</p>
+     ${goals.length?`<div class="q"><span>Najbližšie odmeny</span><div class="goals">${goals.map(g=>`<div class="goal"><div class="gtop"><b>${esc(g.l)}</b><span class="eur">${eur(g.e)}</span></div><div class="gbar"><i style="width:${Math.round(Math.min(1,g.p)*100)}%"></i></div><small>${esc(g.t)}</small></div>`).join("")}</div></div>`:""}
+   </section>
+
+   ${baseline()?`<section class="card">
+     <span class="who">Pohyblivosť členka</span>
+     <h2>Koleno k stene</h2>
+     ${chartSvg()}
+     <p class="note">Priemer oboch nôh v cm. Prerušovaná čiara je východisko, zelené pásmo je norma pre tvoju výšku.</p>
+   </section>`:""}
+
+   <section class="card">
+     <span class="who">Odznaky ${nB}/${BADGES.length}</span>
+     <div class="badges">${BADGES.map(b=>[b,b[3](C)]).sort((a,c)=>c[1]-a[1]).map(([b,on])=>{const [t,n,d,f,e,mx]=b, k=bCount(b,C);return `<div class="bd${on?"":" off"}${mx?" repb":""}" title="${esc(d)}">${badgeSvg(t,on)}${mx&&k?`<i class="cnt">×${k}</i>`:""}<b>${esc(n)}</b><small>${esc(d)}</small><span class="eur">${mx?`${eur(k*e)} / ${eur(mx*e)}`:eur(e)}</span></div>`}).join("")}</div>
+   </section>
+
+   <div class="links">
+     <button class="ghost" id="introBtn">Ako funguje appka</button>
+     ${last&&last.level!=="green"?`<button class="ghost" id="playAnimH">Čo hrozí, ak sa to nerieši</button>`:""}
+     <button class="ghost lockbtn" id="parentBtn"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2" fill="currentColor"/><path d="M7 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Rodičovská zóna</span></button>
+   </div>`;
+  const $=id=>document.getElementById(id);
+  if($("startTrain")) $("startTrain").onclick=()=>{newTraining();go("train")};
+  if($("newScreen")) $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
+  $("introBtn").onclick=openIntro;
+  if($("playAnimH")) $("playAnimH").onclick=openPlayer;
+  $("parentBtn").onclick=()=>askPin(()=>{PARENT_OK=true;go("parent")},"Rodičovská zóna");
+}
+
+/* ---------- RODIČOVSKÁ ZÓNA (po PIN) ---------- */
+function renderParent(){
+  if(!PARENT_OK){view="home";return renderHome()}
+  document.getElementById("stepLabel").textContent="Rodič";
+  buildPlan();
+  const hs=hist(), last=hs[0], ss=sessions(), C=ctx(), ac=access();
+  const pend=ss.filter(s=>s.status==="pending"), base=baseline(), MS=meas(), vmode=LS(K("verify"),"auto");
+  const lastM=MS[0]||(base?hs[0]:null), mDue=!lastM||dayDiff(today(),lastM.d)>=7;
+  const PAIN={pull:"ťahalo",mild:"mierne bolelo",hurt:"bolelo"};
+  const PAID=LS(K("paid"),{}), E=earned(C), tot=E.reduce((t,x)=>t+x.eur,0), paid=E.filter(x=>PAID[x.id]).reduce((t,x)=>t+x.eur,0);
+  el.innerHTML=`
+   <section class="card parenthead">
+     <div><span class="who">Rodičovská zóna</span><h1>Prehľad pre rodiča</h1></div>
+     <button class="primary small" id="lockBtn">Zamknúť</button>
+     ${hasPin()?"":`<div class="warnbox">PIN nie je nastavený, zóna je prístupná pre každého. Nastav ho dole v Nastaveniach.</div>`}
+     <div class="tiles in">
+       <div class="tile"><small>Na schválenie</small><b>${pend.length}</b></div>
+       <div class="tile"><small>Na vyplatenie</small><b>${eur(tot-paid)}</b></div>
+       <div class="tile"><small>Meranie</small><b>${mDue?"teraz":`o ${7-dayDiff(today(),lastM.d)} d`}</b></div>
+     </div>
+   </section>
+
+   ${pend.length?`<section class="card appr">
+     <span class="who">Na schválenie</span><h2>${pend.length} ${pend.length===1?"tréning čaká":"tréningy čakajú"}</h2>
+     ${pend.map(x=>`<div class="pitem">
+       <div class="meta"><span>${fmtD(x.d)}</span><span>${x.sets}/${x.of} sérií</span><span>${PAIN[x.pain]||""}</span>${x.away?`<span class="warnc">${x.away}× odišiel z appky</span>`:""}</div>
+       ${x.vid?`<video id="vid-${x.id}" controls playsinline preload="metadata"></video>`:(x.novid||x.photoPlan===undefined||!x.photoPlan?`<p class="warnc">${x.novid?"Bez videa: syn uviedol, že sa nedalo nahrať.":"Bez videa: tréning ukončený pred kontrolnou sériou."}</p>`:"")}
+       ${x.photoPlan?`<div class="phgrid">${(x.photos||[]).map(f=>`<figure><img id="img-${f.id}" alt="Kontrolná fotka ${esc(f.ex)}"><figcaption>${esc(f.ex)}${f.side?(f.side==="L"?" · ľavá":" · pravá"):""} · ${f.t}</figcaption></figure>`).join("")}</div>
+         ${(x.photos||[]).length<x.photoPlan?`<p class="warnc">Fotky: ${(x.photos||[]).length} z ${x.photoPlan}${x.photoFail?` · ${x.photoFail}× kamera zlyhala alebo nebola povolená`:" · tréning skončil pred plánovanou fotkou"}</p>`:""}`:""}
+       <div class="nav"><button class="ghost small rej" data-id="${x.id}">Zamietnuť</button><button class="primary small apr" data-id="${x.id}">Schváliť</button></div></div>`).join("")}
+   </section>`:""}
+
+   ${base?`<section class="card">
+     <span class="who">Týždenné meranie</span><h2>Koleno k stene</h2>
+     <p>Východisko ${fmtD(base.d)}: ľavá ${dec(base.kl)} cm, pravá ${dec(base.kr)} cm (≈ ${degOf((base.kl+base.kr)/2)}°). Potvrdené zlepšenie: <b>${C.gain>0?"+":""}${dec(C.gain.toFixed(1))} cm</b> (priemer oboch nôh).</p>
+     ${(()=>{const n2=CM_STEPS.find(([v])=>C.gain<v-1e-9);return n2?`<p>Ďalšia odmena: <b>+${dec(n2[0])} cm = ${eur(n2[1])}</b>. Zlepšenie sa započíta, keď ho potvrdia 2 merania po sebe.</p>`:`<p><b>Všetky odmeny za zlepšenie získané.</b></p>`})()}
+     <p class="note">${heightCm()?`Výška ${heightCm()} cm: norma od ${dec(ktwOk())} cm, pod ${dec(ktwLim())} cm obmedzené.`:`Zadaj výšku syna pre presné pásma (teraz počítané pre 145 cm).`} ${mDue?"Meranie je na rade.":`Ďalšie meranie o ${7-dayDiff(today(),lastM.d)} dní.`}</p>
+     <details class="set"><summary>Ako merať, aby čísla boli porovnateľné</summary><ul class="find">
+       <li>Vždy meria ten istý rodič, pri tej istej stene, rovnakým metrom, naboso.</li>
+       <li>Chodidlo smeruje rovno k stene. Meria sa od špičky palca. Päta sa nesmie zdvihnúť.</li>
+       <li>Každú nohu zmeraj 3-krát. Appka použije prostrednú hodnotu (medián).</li>
+       <li>Najlepšie v rovnakom čase dňa, pred tréningom, nie po ňom.</li>
+       <li>Chyba merania je asi ±0,6 cm, preto sa zlepšenie počíta až po potvrdení v 2 meraniach po sebe.</li></ul></details>
+     ${MS.length?`<div class="tbl"><table><thead><tr><th>Dátum</th><th>Ľavá</th><th>Pravá</th><th>Uhol</th><th>Zmena</th></tr></thead><tbody>${MS.slice(0,6).map(m=>{const dv=(m.kl+m.kr)/2-(base.kl+base.kr)/2;return `<tr><td>${fmtD(m.d)}</td><td>${dec(m.kl)} cm</td><td>${dec(m.kr)} cm</td><td>≈ ${degOf((m.kl+m.kr)/2)}°</td><td>${dv>=0?"+":""}${dec(dv.toFixed(1))} cm</td></tr>`}).join("")}</tbody></table></div>`:""}
+     <div class="q"><span>Výška syna</span><div class="num hnum"><input id="mH" type="number" inputmode="decimal" min="100" max="210" step="1" value="${heightCm()||""}" aria-label="Výška v cm"><span>cm</span></div></div>
+     <div class="sides">${[["L","Ľavá"],["R","Pravá"]].map(([x,l])=>`<div class="side"><b>${l}</b>${[1,2,3].map(k=>`<div class="num n3"><input id="m${x}${k}" type="number" inputmode="decimal" min="0" max="25" step="0.1" aria-label="${l} noha, meranie ${k}, cm"><span>cm</span></div>`).join("")}</div>`).join("")}</div>
+     <p class="hint" id="mErr" hidden>Zadaj 3 merania pre každú nohu.</p>
+     <div class="nav"><button class="${mDue?"primary":"ghost"}" id="mSave">Uložiť meranie</button></div>
+   </section>`:""}
+
+   <section class="card">
+     <span class="who">Odmeny</span><h2>Vyplácanie</h2>
+     <div class="stat stat3"><div><small>Zarobené</small><b>${eur(tot)}</b></div><div><small>Vyplatené</small><b>${eur(paid)}</b></div><div><small>Na vyplatenie</small><b class="due">${eur(tot-paid)}</b></div></div>
+     ${E.length?`<div class="ledger">${ledgerRows(E,PAID).reverse().map(r=>{const due=r.ids.filter(i=>!r.paidIds.includes(i));
+        return `<div><span>${esc(r.label)}${r.rep?` ×${r.ids.length}`:""}</span><span>${eur(r.eur)}</span>${due.length?`<button class="ghost small pay" data-id="${due.join(",")}">${r.rep&&r.paidIds.length?`Vyplatiť ${eur(due.length*FULL_EUR)}`:"Vyplatiť"}</button>`:`<span class="paid">vyplatené ${fmtD(r.date)}</span>`}</div>`}).join("")}</div>`:`<p>Zatiaľ nič na vyplatenie.</p>`}
+     <p class="note">Vyplatiť stlač po odovzdaní peňazí. Maximum spolu ${MAX_EUR} €.</p>
+   </section>
+
+   <section class="card">
+     <span class="who">Skríning</span>
+     <h2>${last?`Posledný ${fmtD(last.d)} <span class="badge ${last.level}">${LV[last.level][0]}</span>`:"Zatiaľ bez skríningu"}</h2>
+     ${hs.length?histTable(hs.slice(0,5)):""}
+     ${ac.reason==="red"&&!ac.ok?`<div class="lock"><p>Tréning je zamknutý po červenom výsledku.</p><div class="nav"><button class="ghost small" id="docok">Lekár cvičenie povolil</button></div></div>`:""}
+     ${SKIP.size?`<p class="note">Päty zo schodu sú vynechané pre bolesť päty zo skríningu.</p>`:""}
+     <div class="nav"><button class="ghost" id="newScreen">Nový skríning</button></div>
+   </section>
+
+   ${remindCard()}
+
+   <section class="card">
+     <span class="who">Nastavenia</span><h2>Pravidlá</h2>
+     <div class="setf"><label class="lbl" for="pinNew">${hasPin()?"Nový PIN":"PIN"} (4 číslice)</label><input id="pinNew" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+       <p class="hint" id="pinNewErr" hidden>PIN musí mať 4 číslice.</p>
+       <div class="nav"><button class="ghost small" id="pinSet">${hasPin()?"Zmeniť PIN":"Nastaviť PIN"}</button></div></div>
+     <div class="q"><span>Tréningov denne do XP a odmien</span>${[1,2,3].map(v=>`<label class="chk"><input type="radio" name="maxday" value="${v}" ${maxPerDay()===v?"checked":""}> <span>${v}${v===2?" (odporúčané)":""}</span></label>`).join("")}
+       <p class="note">Strečing 2× denne zrýchľuje zlepšenie. Viac ako 2× denne už neprináša ďalší efekt a iba urýchli zarábanie.</p></div>
+     <div class="q"><span>Kontrolné fotky počas tréningu</span>${[[0,"Vypnuté"],[1,"1 fotka"],[2,"2 fotky (odporúčané)"],[3,"3 fotky"]].map(([v,l])=>`<label class="chk"><input type="radio" name="phn" value="${v}" ${(photoCfg().on?photoCfg().n:0)===v?"checked":""}> <span>${l}</span></label>`).join("")}
+       <p class="note">Predná kamera sa zapne na 1–2 sekundy v náhodnom momente série s časovačom. Syn o fotkách vie, upozornenie má pred štartom. Pri zapnutých fotkách čaká každý tréning na schválenie, potom sa fotky zmažú.</p></div>
+     <div class="q"><span>Kontrolné video</span>${VMODES.map(([v,l])=>`<label class="chk"><input type="radio" name="vmode" value="${v}" ${vmode===v?"checked":""}> <span>${l}</span></label>`).join("")}
+       <p class="note">Pri zapnutom videu sa tréning započíta až po schválení. Teraz: ${verifyOn()?"zapnuté":"vypnuté"}.</p></div>
+     <div class="q"><span>Záloha dát</span>
+       <p class="note">Skríningy, tréningy, merania, odmeny a nastavenia (bez videí). Použi pri výmene telefónu.</p>
+       <div class="nav wrap3"><button class="ghost small" id="bkExp">Stiahnuť zálohu</button><label class="ghost small btnghost" for="bkImp">Obnoviť zo zálohy</label><input id="bkImp" class="vh" type="file" accept="application/json,.json"></div>
+       <p class="note" id="bkMsg"></p></div>
+     <p class="note">Verzia aplikácie: <b>${esc(window.APP_VER||"náhľad")}</b></p>
+     <p class="note">XP: 5 za sériu, 50 za celý tréning, bonus 5 × dni v rade (max 50) raz denne. Do XP sa počíta najviac ${maxPerDay()} ${maxPerDay()===1?"tréning":"tréningy"} denne.</p>
+     ${TEST?"":`<div class="nav"><button class="ghost small" id="tMode">Testovací režim</button></div>`}
+   </section>
+
+   ${TEST?`<section class="card testcard">
+     <span class="who">Testovací režim</span><h2>Nástroje</h2>
+     <div class="nav wrap3"><button class="ghost small" id="tOrange">Ukážkový výsledok: oranžová</button><button class="ghost small" id="tRed">Ukážkový výsledok: červená</button></div>
+     <div class="nav wrap3"><button class="ghost small" id="tWeek">Pridať 7 dní tréningov</button><button class="ghost small" id="tMeas">Pridať 2 merania +1 cm</button><button class="ghost small" id="tAnim">Prehrať animáciu</button></div>
+     <label class="chk"><input type="checkbox" id="tFast" ${FAST?"checked":""}> <span>Rýchle časovače (cvik 3 s, pauza 2 s)</span></label>
+     <div class="nav wrap3"><button class="ghost small" id="tClear">Vymazať testovacie dáta</button><button class="primary small" id="tExit">Ukončiť testovací režim</button></div>
+   </section>`:""}
+   <div class="nav"><button class="primary" id="lockBtn2">Zamknúť a späť na prehľad</button></div>`;
+
+  const $=id=>document.getElementById(id);
+  const lockGo=()=>{PARENT_OK=false;go("home")};
+  $("lockBtn").onclick=lockGo; $("lockBtn2").onclick=lockGo;
+  if($("docok")) $("docok").onclick=()=>{LSset(K("docok"),true);render()};
+  const setStatus=(id,s2)=>{const Ls=sessions(), x=Ls.find(z=>String(z.id)===String(id)); if(!x) return; x.status=s2; if(x.vid){IDB.del(x.vid);x.vid=null} (x.photos||[]).forEach(f=>IDB.del(f.id)); x.photos=[]; LSset(K("sessions"),Ls); render()};
+  el.querySelectorAll(".apr").forEach(b=>b.onclick=()=>setStatus(b.dataset.id,"ok"));
+  el.querySelectorAll(".rej").forEach(b=>b.onclick=()=>setStatus(b.dataset.id,"rejected"));
+  pend.forEach(x=>(x.photos||[]).forEach(f=>IDB.get(f.id).then(bl=>{const im=document.getElementById("img-"+f.id); if(im&&bl) im.src=URL.createObjectURL(bl)}).catch(()=>{})));
+  pend.forEach(x=>{if(x.vid) IDB.get(x.vid).then(bl=>{const v=document.getElementById("vid-"+x.id); if(v&&bl) v.src=URL.createObjectURL(bl)}).catch(()=>{})});
+  if($("mSave")) $("mSave").onclick=()=>{
+    const vals=x=>[1,2,3].map(k=>parseNum($("m"+x+k).value)), VL=vals("L"), VR=vals("R"), hh=parseNum($("mH").value);
+    if([...VL,...VR].some(v=>isNaN(v)||v<0||v>25)){$("mErr").textContent="Zadaj 3 merania pre každú nohu, 0–25 cm.";$("mErr").hidden=false;return}
+    if(isNaN(hh)||hh<100||hh>210){$("mErr").textContent="Zadaj výšku syna v cm (100–210).";$("mErr").hidden=false;return}
+    const l=r1(median(VL)), rr=r1(median(VR));
+    const spread=Math.max(Math.max(...VL)-Math.min(...VL),Math.max(...VR)-Math.min(...VR));
+    if(spread>1.5&&$("mSave").dataset.sp!=="1"){$("mErr").textContent=`Tri merania jednej nohy sa líšia o ${dec(spread.toFixed(1))} cm. Skús zmerať znova, alebo stlač tlačidlo ešte raz a uložia sa takto.`;$("mErr").hidden=false;$("mSave").dataset.sp="1";return}
+    const prev=MS[0]||hs[0], jump=prev?(l+rr)/2-(prev.kl+prev.kr)/2:0;
+    if(Math.abs(jump)>3&&$("mSave").dataset.ok!=="1"){$("mErr").textContent=`Zmena ${jump>0?"+":""}${dec(jump.toFixed(1))} cm oproti poslednému meraniu je nezvyčajne veľká. Skontroluj hodnoty a ak sú správne, stlač tlačidlo znova.`;$("mErr").hidden=false;$("mSave").dataset.ok="1";$("mSave").textContent="Áno, hodnoty sú správne";return}
+    const M2=meas(); if(M2[0]&&M2[0].d===today()) M2.shift(); M2.unshift({d:today(),kl:l,kr:rr,raw:{L:VL,R:VR}}); LSset(K("meas"),M2.slice(0,200)); LSset(K("height"),Math.round(hh)); render()};
+  el.querySelectorAll(".pay").forEach(b=>b.onclick=()=>{const P2=LS(K("paid"),{}); b.dataset.id.split(",").forEach(i=>P2[i]=today()); LSset(K("paid"),P2); render()});
+  $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
+  bindRemind($);
+  $("pinSet").onclick=()=>{const v=$("pinNew").value; if(!/^\d{4}$/.test(v)){$("pinNewErr").hidden=false;return} LSset(K("pin"),ph(v)); render()};
+  el.querySelectorAll("input[name=maxday]").forEach(i=>i.onchange=()=>{LSset(K("maxday"),+i.value);render()});
+  el.querySelectorAll("input[name=phn]").forEach(i=>i.onchange=()=>{const n=+i.value; LSset(K("photo"),n?{on:true,n}:{on:false,n:2}); render()});
+  el.querySelectorAll("input[name=vmode]").forEach(i=>i.onchange=()=>{LSset(K("verify"),i.value);render()});
+  const BK=["draft","hist","sessions","docok","paid","pin","verify","meas","introSeen","maxday","height","remind","photo"];
+  $("bkExp").onclick=()=>{const o={app:"achilles",v:1,d:today(),data:{}}; BK.forEach(k=>{const v=LS(K(k),undefined); if(v!==undefined) o.data[k]=v});
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=`achilles-zaloha-${today()}.json`;document.body.appendChild(a);a.click();a.remove();$("bkMsg").textContent="Záloha stiahnutá do priečinka Stiahnuté."}catch(e){$("bkMsg").textContent="Sťahovanie tu nie je dostupné. Funguje v nainštalovanej aplikácii."}};
+  $("bkImp").onchange=e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; f.text().then(t=>{const o=JSON.parse(t); if(o.app!=="achilles"||!o.data) throw 0;
+    BK.forEach(k=>{try{localStorage.removeItem(K(k))}catch(_){}}); Object.entries(o.data).forEach(([k,v])=>{if(BK.includes(k)) LSset(K(k),v)}); A=LS(K("draft"),{})||{}; render()}).catch(()=>{$("bkMsg").textContent="Súbor nie je záloha tejto aplikácie."})};
+  if($("tMode")) $("tMode").onclick=()=>{try{localStorage.setItem("achilles-mode","test")}catch(e){} location.hash="test"; PARENT_OK=false; reload()};
+  if(TEST){
+    $("tOrange").onclick=()=>{A={...SAMPLE};save();store();st=STEPS.length-1;go("screen")};
+    $("tRed").onclick=()=>{A={...SAMPLE,cavus:"yes"};save();store();st=STEPS.length-1;go("screen")};
+    $("tWeek").onclick=()=>{const s2=sessions(); for(let i=7;i>=1;i--){const d=new Date();d.setDate(d.getDate()-i);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; if(!s2.some(x=>x.d===k)) s2.push({d:k,h:i%2?7:18,sets:PLAN.length,of:PLAN.length,pain:"pull"})} s2.sort((a,b)=>a.d<b.d?1:-1); LSset(K("sessions"),s2); render()};
+    $("tMeas").onclick=()=>{const b2=baseline(); if(!b2) return; const d=new Date(), k=n=>{const x=new Date(d);x.setDate(d.getDate()-n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+      LSset(K("meas"),[{d:k(0),kl:r1(b2.kl+1.1),kr:r1(b2.kr+1)},{d:k(7),kl:r1(b2.kl+1),kr:r1(b2.kr+1.1)},{d:k(14),kl:r1(b2.kl+.4),kr:r1(b2.kr+.5)}]); render()};
+    $("tAnim").onclick=openPlayer;
+    $("tFast").onchange=()=>{FAST=$("tFast").checked;try{localStorage.setItem("achilles-test-fast",FAST?"1":"0")}catch(e){}};
+    $("tClear").onclick=()=>{try{["draft","hist","sessions","docok","reward","paid","pin","verify","meas","introSeen","maxday","height","remind","bgsync","photo"].forEach(k=>localStorage.removeItem("achilles-test-"+k))}catch(e){} A={}; PARENT_OK=false; go("home")};
+    $("tExit").onclick=()=>{try{localStorage.removeItem("achilles-mode")}catch(e){} try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""} PARENT_OK=false; reload()};
+  }
+}
+
+let GAIN=null;
+function renderGain(){
+  document.getElementById("stepLabel").textContent="Výsledok tréningu";
+  const C=ctx(), g=GAIN||{xp:0,lvUp:false,newB:[],eur:0};
+  el.innerHTML=`<section class="card">
+     <span class="who">Tréning uložený</span>
+     <div class="gainxp">+${g.xp} <small>XP</small></div>
+     ${g.pending?`<div class="warnbox pend">Čaká na schválenie rodičom. XP a € sa pripíšu po schválení.</div>`:""}
+     ${g.dup?`<p class="note">Dnešný limit ${maxPerDay()} ${maxPerDay()===1?"tréningu":"tréningov"} do XP je naplnený. Tento tréning sa zapíše, ale XP ani € nepridá.</p>`:""}
+     ${g.eur?`<div class="gaineur">+${eur(g.eur)} <small>${g.pending?"po schválení":"na vyplatenie"}</small></div>`:""}
+     ${g.lvUp?`<div class="lvup">Nový rank: <b>${RANKS[rankOf(C.xp)][1]}</b></div>`:""}
+     ${rankBlock(C.xp)}
+     <div class="stat stat3"><div><small>Dní v rade</small><b>${C.streak}</b></div><div><small>Rekord</small><b>${C.best}</b></div><div><small>Tréningy</small><b>${C.total}</b></div></div>
+   </section>
+   ${g.full?`<section class="card fullcard"><div class="bd">${badgeSvg("100%",true)}</div><div><span class="who">Bez skratiek</span><h2>+${eur(FULL_EUR)} za celý tréning</h2><p class="note">${g.pending?"Pripíše sa po schválení rodičom.":"Pripísané na vyplatenie."}</p></div></section>`:""}
+   ${g.newB.length?`<section class="card"><span class="who">Nový odznak</span><div class="badges">${g.newB.map(([t,n,d,f,e])=>`<div class="bd">${badgeSvg(t,true)}<b>${esc(n)}</b><small>${esc(d)}</small><span class="eur">${eur(e)}</span></div>`).join("")}</div></section>`:""}
+   <div class="nav"><button class="primary" id="home">Na prehľad</button></div>`;
+  document.getElementById("home").onclick=()=>go("home");
+}
+
+/* časovač */
+const SAY=[
+ "Ruky na stenu, zadné koleno vystreté, päta na zemi, špička rovno. Posuň boky dopredu.",
+ "Zadná noha bližšie k stene, pokrč koleno, päta ostáva na zemi.",
+ "Stoj na hrane schodu, drž sa a pomaly spusti päty dolu.",
+ "Choď po pätách, špičky čo najvyššie. Dvadsať krokov.",
+ "Hlboký drep, päty celé na zemi, chrbát rovno."
+];
+EX.forEach((e,i)=>{e.say=SAY[i];e.fig=FIGS[i]});
+{const ord=[3,0,1,2,4].map(i=>EX[i]); EX.splice(0,EX.length,...ord);}
+buildPlan();
+const NUM=["","jeden","dva","tri","štyri","päť","šesť","sedem","osem","deväť","desať"];
+const PREP=10, PR=()=>TEST&&FAST?3:PREP;
+let T={i:0,phase:"ready",left:0,end:0,run:false,spoken:true}, tick=null, actx=null, wake=null;
+let VOICE=(()=>{try{return localStorage.getItem("achilles-voice")!=="0"}catch(e){return true}})();
+function beep(f=880,ms=180){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+ms/1000);o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
+async function lock(on){try{if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+
+let spTok=0;
+const hasVoice=()=>VOICE&&!!(skVoice||(skVoice=pickVoice()));
+function speakT(text,cb,force){
+  const tok=++spTok; let done=false, sf=null;
+  const d=()=>{if(done)return;done=true;clearTimeout(sf);jTalk(false);if(tok===spTok&&cb)cb()};
+  if(force&&!skVoice) skVoice=pickVoice();
+  if(!(force?skVoice:hasVoice())){ if(cb) setTimeout(d,0); return; }
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=skVoice;u.lang=skVoice.lang;u.rate=1.02;u.onstart=()=>jTalk(true);u.onend=d;u.onerror=d;speechSynthesis.speak(u);jTalk(true);sf=setTimeout(d,text.split(/\s+/).length*600+3000)}catch(e){d()}
+}
+function hush(){spTok++;jTalk(false);try{speechSynthesis.cancel()}catch(e){}}
+
+function startTimer(sec){T.left=sec;T.end=Date.now()+sec*1000;T.run=true;clearInterval(tick);tick=setInterval(onTick,200)}
+function prep(){
+  const p=PLAN[T.i], ex=EX[p.ei];
+  if(T.i===T.check&&!T.vidDone){clearInterval(tick);T.run=false;T.phase="verify";hush();renderTrain();speakT("Kontrolná séria. Nahraj krátke video, ako robíš tento cvik.");return}
+  T.phase="prep"; T.spoken=false; startTimer(PR()); renderTrain();
+  const side=p.side?(p.side==="L"?"Ľavá noha":"Pravá noha")+(ex.back?" vzadu.":"."):"Obe nohy.";
+  const newEx=T.i===0||PLAN[T.i-1].ei!==p.ei;
+  speakT(newEx?`${ex.name}. ${ex.say} ${side}`:side,()=>{T.spoken=true; if(T.phase==="prep"&&T.run&&T.left===0){clearInterval(tick);work()}});
+}
+function work(){
+  const ex=EX[PLAN[T.i].ei]; hush();
+  if(ex.dur){beep(880,260);T.phase="work";startTimer(D(ex));
+    if(T.photoAt&&T.photoAt.includes(T.i)){ const ii=T.i, p=PLAN[ii], dly=D(ex)*1000*(.3+Math.random()*.4);
+      setTimeout(()=>{ if(view==="train"&&T.phase==="work"&&T.i===ii&&T.run) snapPhoto({ex:ex.name,side:p.side,set:p.set}); else T.photoMiss=(T.photoMiss||0)+1 },dly) } }
+  else {clearInterval(tick);T.phase="manual";T.run=false;T.mStart=Date.now();beep(880,260)}
+  renderTrain();
+}
+function onTick(){
+  if(!T.run) return;
+  const left=Math.max(0,Math.ceil((T.end-Date.now())/1000));
+  if(left!==T.left){
+    T.left=left;
+    if(T.phase==="prep"&&left<=3&&left>0) beep(660,90);
+    if(T.phase==="work"&&left<=10&&left>0){ if(hasVoice()) speakT(NUM[left]); else if(left<=3) beep(660,90); }
+    updateClock();
+  }
+  if(left===0){
+    if(T.phase==="prep"&&T.spoken){clearInterval(tick);work()}
+    else if(T.phase==="work"){clearInterval(tick);endWork()}
+  }
+}
+function endWork(){beep(990,350); T.done=(T.done||0)+1; if(T.i>=PLAN.length-1) return finish(); T.i++; prep()}
+document.addEventListener("visibilitychange",()=>{
+  if(view!=="train") return;
+  if(document.hidden){
+    if(T.run&&(T.phase==="prep"||T.phase==="work")){T.run=false;T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));hush();T.spoken=true;T.away++;T.awayMsg=true}
+    else if(T.phase==="manual"){T.away++;T.awayMsg=true;T.mStart=Date.now()}
+  } else if(T.phase!=="verify") renderTrain();
+});
+function finish(){clearInterval(tick);T.run=false;hush();lock(false);go("done")}
+
+function clockSvg(){
+  const ex=EX[PLAN[T.i].ei], total=T.phase==="prep"?PR():D(ex);
+  const r=92,c=2*Math.PI*r, f=T.phase==="ready"?1:T.left/total;
+  const hot=T.phase==="work"&&T.left<=10;
+  const lab=T.phase==="prep"?"Priprav sa":T.phase==="ready"?"Pripravený":"Drž";
+  const col=T.phase==="prep"?"var(--warn)":hot?"var(--bad)":"var(--accent)";
+  return `<svg viewBox="0 0 220 220" role="timer" aria-live="off"><circle cx="110" cy="110" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>
+   <circle class="prog" cx="110" cy="110" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 110 110)"/>
+   <text class="n${hot?" hot":""}" x="110" y="124" text-anchor="middle">${T.phase==="ready"?PR():T.left}</text><text class="l" x="110" y="156" text-anchor="middle">${lab}</text></svg>`;
+}
+function updateClock(){const c=document.getElementById("clock"); if(c) c.innerHTML=clockSvg()}
+
+function renderTrain(){
+  const p=PLAN[T.i], ex=EX[p.ei];
+  document.getElementById("stepLabel").textContent=`Cvik ${p.ei+1}/${EX.length}`;
+  document.getElementById("bar").innerHTML=`<i class="on" style="grid-column:1/${Math.max(2,Math.round(T.i/PLAN.length*6)+1)}"></i>`;
+  const ban=p.side?`<div class="sideban ${p.side}"><b>${p.side==="L"?"Ľ":"P"}</b><span>${p.side==="L"?"Ľavá noha":"Pravá noha"}${ex.back?" vzadu":""}</span></div>`
+                  :`<div class="sideban both"><b>2</b><span>Obe nohy</span></div>`;
+  const manual=T.phase==="manual", MINMS=TEST&&FAST?2000:15000;
+  const mLeft=manual?Math.max(0,MINMS-(Date.now()-(T.mStart||0))):0;
+  if(manual&&mLeft>0){const ii=T.i;setTimeout(()=>{if(view==="train"&&T.phase==="manual"&&T.i===ii)renderTrain()},mLeft+50)}
+  const sideTxt=p.side?(p.side==="L"?"ľavá noha":"pravá noha")+(ex.back?" vzadu":""):"obe nohy";
+  const center=T.phase==="verify"?`<div class="verify"><b>Kontrolná séria</b><p>Opri telefón tak, aby ťa predná kamera videla celého, a nahraj 10 sekúnd, ako robíš tento cvik (${sideTxt}). Video uvidí iba rodič.</p>
+      <label class="btnlike" for="vidIn" id="vidLbl">Nahrať video</label><input id="vidIn" class="vh" type="file" accept="video/*" capture="user">
+      <p class="note" id="vidSt"></p></div>`
+    :manual?`<div class="reps">${esc(ex.reps)}</div>`:`<div class="clock" id="clock">${clockSvg()}</div>`;
+  const btns=T.phase==="ready"?`<button class="primary" id="go">Štart</button>`
+    :T.phase==="verify"?`<button class="ghost small" id="noVid">Video sa nedá nahrať</button>`
+    :manual?`<button class="primary" id="doneReps" ${mLeft>0?"disabled":""}>${mLeft>0?`Hotovo (o ${Math.ceil(mLeft/1000)} s)`:"Hotovo"}</button>`
+    :`<button class="ghost small" id="pause">${T.run?"Pauza":"Pokračovať"}</button><button class="primary" id="skip">${T.phase==="prep"?"Začať hneď":"Preskočiť"}</button>`;
+  const vNote=VOICE&&"speechSynthesis" in window&&!(skVoice||pickVoice())?`<p class="note">Zariadenie nemá slovenský hlas, pokyny sa nečítajú nahlas.</p>`:"";
+  try{updateJohnny()}catch(e){}
+  el.innerHTML=`<section class="card">
+    ${ban}
+    ${T.awayMsg?`<div class="warnbox">Pozastavené, lebo si odišiel z aplikácie. Časovač beží, len keď je aplikácia na obrazovke.</div>`:""}
+    <div class="meta"><span>Séria ${p.set}/${ex.sets}</span><span>${esc(ex.tag)}</span></div>
+    <h1>${esc(ex.name)}</h1>
+    <p class="sayline">${esc(ex.say)}</p>
+    <div class="stage"><div class="figbig ${p.side==="R"?"flip":""} ${p.side?"s"+p.side:""}">${figSvg(p.ei,"big")}</div><div>${center}</div></div>
+    <div class="nav wrap3">${btns}</div>
+    ${vNote}
+    ${photoCfg().on&&T.phase==="ready"?`<div class="phinfo"><b>Kontrolné fotky</b>Počas tréningu ťa predná kamera ${photoCfg().n}× náhodne odfotí. Opri telefón tak, aby ťa videla. Fotky uvidí iba rodič a po schválení sa zmažú.</div>`:""}
+    ${photoCfg().on&&camOK===false&&T.phase!=="ready"?`<p class="note warnc">Kamera nie je povolená, kontrolné fotky sa neurobia. Tréning bude čakať na schválenie.</p>`:""}
+    <div class="how"><b>Ako</b><ol>${ex.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
+    <div class="nav"><button class="ghost small" id="vtog">${VOICE?"Hlas: zap.":"Hlas: vyp."}</button><button class="ghost small" id="quit">Ukončiť tréning</button></div>
+  </section>`;
+  const $=id=>document.getElementById(id);
+  if($("go")) $("go").onclick=async()=>{lock(true);beep(440,1); if(photoCfg().on&&camOK!==true) await camPermission(); prep()};
+  if($("pause")) $("pause").onclick=()=>{
+    if(T.run){T.run=false;T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));hush();T.spoken=true}
+    else {T.run=true;T.awayMsg=false;T.end=Date.now()+T.left*1000;lock(true)}
+    renderTrain()};
+  if($("vidIn")) $("vidIn").onchange=e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; $("vidSt").textContent="Ukladám video…";
+    const id="v"+Date.now(); IDB.put(id,f).then(()=>{T.vid=id;T.vidDone=true;prep()}).catch(()=>{T.novid=true;T.vidDone=true;prep()})};
+  if($("noVid")) $("noVid").onclick=()=>{T.novid=true;T.vidDone=true;prep()};
+  if($("skip")) $("skip").onclick=()=>{clearInterval(tick);hush(); if(T.phase==="prep") work(); else endWork()};
+  if($("doneReps")) $("doneReps").onclick=()=>{if(Date.now()-(T.mStart||0)>=MINMS) endWork()};
+  $("vtog").onclick=()=>{VOICE=!VOICE;try{localStorage.setItem("achilles-voice",VOICE?"1":"0")}catch(e){} if(!VOICE){hush();T.spoken=true} renderTrain()};
+  $("quit").onclick=()=>{clearInterval(tick);T.run=false;hush();lock(false); if((T.done||0)>=PLAN.length/2) go("done"); else go("home")};
+}
+
+function renderDone(){
+  document.getElementById("stepLabel").textContent="Hotovo";
+  const done=T.done||0, all=PLAN.length;
+  el.innerHTML=`<section class="card">
+    <span class="who">Tréning dokončený</span><h1>${done>=all?"Všetky série hotové":`${done}/${all} sérií`}</h1>
+    <div class="q"><span>Ako to bolo?</span><div class="opts" role="radiogroup">${[["pull","Ťahalo, bez bolesti"],["mild","Mierne bolelo"],["hurt","Bolelo, musel som prestať"]].map(([v,l])=>`<label><input type="radio" id="tp-${v}" name="tpain" value="${v}"><span>${esc(l)}</span></label>`).join("")}</div></div>
+    <p class="hint" id="hint" hidden>Vyber jednu možnosť.</p>
+    <div class="nav"><button class="primary" id="saveS">Uložiť</button></div>
+  </section>`;
+  let TP=null; el.querySelectorAll("input[name=tpain]").forEach(i=>i.onchange=()=>TP=i.value);
+  document.getElementById("saveS").onclick=()=>{
+    if(!TP){document.getElementById("hint").hidden=false;return}
+    const pending=T.check>=0||photoCfg().on, dupDay=todayCount()>=maxPerDay();
+    const before=ctx(true), ss=sessions(); ss.unshift({id:Date.now(),d:today(),h:new Date().getHours(),sets:done,of:all,pain:TP,status:pending?"pending":"ok",vid:T.vid||null,novid:!!T.novid,away:T.away||0,photos:T.photos||[],photoFail:T.photoFail||0,photoPlan:photoCfg().on?(T.photoAt||[]).filter(x=>Number.isInteger(x)).length:0}); LSset(K("sessions"),ss.slice(0,400));
+    const after=ctx(true);
+    const r0=rankOf(before.xp), r1=rankOf(after.xp), newB=BADGES.filter(b=>b[3](after)&&!b[3](before));
+    GAIN={xp:after.xp-before.xp,lvUp:r1>r0,newB:newB.filter(b=>!b[5]),eur:sumEur(earned(after))-sumEur(earned(before)),full:after.full>before.full&&before.full<FULL_MAX,dup:dupDay,pending};
+    go("gain");
+  };
+}
+
+render();
+</script>
+<script>window.APP_VER="@VER@";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>
