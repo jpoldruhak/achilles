@@ -1,3 +1,4 @@
 render();
 cleanMedia();
+loadExPhotos();
 startAction();

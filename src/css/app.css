@@ -360,3 +360,20 @@ body.vtrain main{flex:1;min-height:0;display:flex}
 @media (prefers-reduced-motion:no-preference){.figbig .mus{animation:muspulse 1.6s ease-in-out infinite}}
 @keyframes muspulse{0%,100%{opacity:.9}50%{opacity:.45}}
 body.vtrain .bar{display:flex;gap:2px}body.vtrain .bar i{flex:1}body.vtrain .bar i.g{margin-left:7px}body.vtrain .bar i.cur{background:var(--warn)}
+/* editor cvikov */
+.exlist{display:flex;flex-direction:column}
+.exrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.exrow.off .exi,.exrow.off svg{opacity:.45}
+.exi{flex:1;min-width:0;display:flex;flex-direction:column}.exi b{font-size:.95rem}.exi small{color:var(--muted);font-size:.8rem}
+.exb{display:flex;gap:6px;width:100%;justify-content:flex-end}
+.exform{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:6px;border-top:2px solid var(--line)}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.setf textarea{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);resize:vertical}
+.posel{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:4px 0 8px}
+.pose{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer;font-size:.72rem;text-align:center;line-height:1.2}
+.pose input{position:absolute;opacity:0;pointer-events:none}
+.pose:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pose svg.thumb{width:72px;height:58px}
+.phprev{width:72px;height:58px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:4px;font-size:1.6rem;overflow:hidden}
+.phprev img{width:100%;height:100%;object-fit:cover}
+.figbig.flip svg.photo{transform:none}

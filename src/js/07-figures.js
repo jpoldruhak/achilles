@@ -72,14 +72,20 @@ const POSES=[
  // 4 Drep s pätami dole
  {bg:GROUND,hi:{achil:1,calf:1},P:{hip:[84,110],sh:[103,70],head:[110,57],
    n:{knee:[121,113],ankle:[101,139],heel:[93,147],toe:[120,147],elbow:[126,78],hand:[148,76]},
-   f:{knee:[125,110],ankle:[105,138],heel:[98,146],toe:[124,146],elbow:[128,74],hand:[150,72]}},arrow:"M62 92 L62 120"}
+   f:{knee:[125,110],ankle:[105,138],heel:[98,146],toe:[124,146],elbow:[128,74],hand:[150,72]}},arrow:"M62 92 L62 120"},
+ // 5 Stoj – neutrálna postava pre vlastné cviky bez fotky
+ {bg:GROUND,hi:{},P:{hip:[100,80],sh:[101,36],head:[103,22],
+   n:{knee:[104,113],ankle:[105,140],heel:[99,147],toe:[124,147],elbow:[97,60],hand:[98,82]},
+   f:{knee:[96,113],ankle:[94,140],heel:[88,147],toe:[113,147],elbow:[106,60],hand:[107,82]}}}
 ];
 const FIGS=POSES.map(o=>id=>{
   const fig=person(o.P,o.hi), s=o.scale;
   const all=o.bg+(s?`<g transform="translate(${s[0]} ${s[1]}) scale(${s[2]}) translate(${-s[0]} -147)">${fig}</g>`:fig)+(o.arrow?ar(o.arrow,id):"");
   return o.dx?`<g transform="translate(${o.dx} 0)">${all}</g>`:all;
 });
-function figSvg(i,cls=""){
-  const id=`ah${i}${cls}`;
-  return `<svg class="${cls}" viewBox="0 0 200 160" role="img" aria-label="${esc(EX[i].name)}"><defs><marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="6" refY="5.5" orient="auto"><path d="M0 0L11 5.5L0 11Z" fill="var(--warn)"/></marker></defs>${EX[i].fig(id)}</svg>`;
+const EXPH={}; // id fotky vlastného cviku -> objectURL (fotky sú v IndexedDB)
+function figSvg(i,cls=""){return figEx(EX[i],cls,`ah${i}${cls}`)}
+function figEx(e,cls="",id="ahx"){
+  if(e.photo&&EXPH[e.photo]) return `<svg class="${cls} photo" viewBox="0 0 200 160" role="img" aria-label="${esc(e.name)}"><image href="${EXPH[e.photo]}" x="0" y="0" width="200" height="160" preserveAspectRatio="xMidYMid meet"/></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 200 160" role="img" aria-label="${esc(e.name)}"><defs><marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="6" refY="5.5" orient="auto"><path d="M0 0L11 5.5L0 11Z" fill="var(--warn)"/></marker></defs>${e.fig(id)}</svg>`;
 }

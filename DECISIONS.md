@@ -33,3 +33,5 @@
 | 2026-12-13 | Tréning na 1 obrazovku: časovač v rohu ilustrácie, postup zbalený, Johnny skrytý | syn cvičí s telefónom opretým o stenu – skrolovanie počas výdrže nie je možné |
 | 2026-12-13 | Ilustrácie ako plochá postava (SVG, končatiny s objemom, oblečenie), nie fotky | realistickejšie než paličkové postavy, 0 kB navyše, offline, farba zvýrazní pracujúci sval |
 | 2026-12-13 | Lýtkové cviky „čelom k stene“, chôdza po pätách = posilnenie predkolenia | presný popis polohy (dlane na stene, noha vzadu); chôdza po pätách precvičuje predný sval holene, nie lýtko. Dávky bez zmeny |
+| 2026-12-13 | Editor cvikov: vlastné cviky sa pridávajú, zabudované sa dajú len vypnúť | dávky zabudovaných cvikov mení len Jan po porade s lekárom – editor slúži na zadanie predpisu fyzioterapeuta, nie na ladenie dávok |
+| 2026-12-13 | Fotka vlastného cviku v IndexedDB, nie v zálohe | údaje o dieťati ostávajú v telefóne; záloha JSON by s fotkami narástla na MB |

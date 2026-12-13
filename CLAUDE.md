@@ -12,7 +12,7 @@ src/index.html          ZDROJ – kostra stránky (HTML), značky <!--@FONTS-->,
 src/css/app.css         štýly; src/css/fonts.css = @font-face pre písma
 src/js/NN-*.js          skript po moduloch, build ich spojí podľa čísla do 1 <script> (spoločný globálny priestor, bez importov):
                         01 core (dáta, skríning) · 02 player · 03 johnny · 04 reminders · 05 pin-media · 06 training-plan
-                        07 figures · 08 rewards · 09 home · 10 parent · 11 report · 12 gain · 13 trainer · 14 install · 15 incline (meranie telefónom, sprievodca testom) · 99 start (spustenie, musí byť posledný)
+                        07 figures · 08 rewards · 09 home · 10 parent · 11 report · 12 gain · 13 trainer · 14 install · 15 incline (meranie telefónom, sprievodca testom) · 16 exercises (vlastné cviky, editor) · 99 start (spustenie, musí byť posledný)
 src/fonts/*.woff2       Saira + Saira Condensed (latin, latin-ext) → fonts/, cachuje service worker
 src/sw.js               service worker (cache, pripomienky, periodic sync), značka @VER@
 src/manifest.webmanifest, src/icon-*.png

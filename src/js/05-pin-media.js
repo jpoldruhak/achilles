@@ -74,6 +74,7 @@ function dropMedia(){if(T.vid) IDB.del(T.vid); (T.photos||[]).forEach(f=>IDB.del
 async function cleanMedia(){
   try{const d=await IDB.open(), keys=await new Promise((res,rej)=>{const q=d.transaction("v").objectStore("v").getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});
     const keep=new Set(); sessions().forEach(x=>{if(x.status==="pending"){if(x.vid) keep.add(x.vid);(x.photos||[]).forEach(f=>keep.add(f.id))}});
+    LS(K("cex"),[]).forEach(c=>{if(c.photo) keep.add(c.photo)});
     const rn=LS(K("run"),null); if(rn){if(rn.vid) keep.add(rn.vid);(rn.photos||[]).forEach(f=>keep.add(f.id))}
     const busy=view==="train"||view==="done"; if(busy){if(T.vid) keep.add(T.vid);(T.photos||[]).forEach(f=>keep.add(f.id))}
     keys.filter(k=>!keep.has(k)).forEach(k=>IDB.del(k))}catch(e){}

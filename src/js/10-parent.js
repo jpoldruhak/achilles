@@ -28,7 +28,7 @@ let MANG={L:null,R:null}; // uhol holene telefónom pre rozpracované týždenn�
 function renderParent(){
   if(!PARENT_OK){view="home";return renderHome()}
   document.getElementById("stepLabel").textContent="Rodič";
-  buildPlan();
+  applyEx();
   const hs=hist(), last=hs[0], ss=sessions(), C=ctx(), ac=access();
   const pend=ss.filter(s=>s.status==="pending"), base=baseline(), MS=meas(), vmode=LS(K("verify"),"auto");
   const lastM=base?lastKtw():null, mDue=!lastM||dayDiff(today(),lastM.d)>=7;
@@ -107,6 +107,8 @@ function renderParent(){
      <div class="nav wrap3"><button class="ghost" id="newScreen">Nový skríning</button><button class="ghost" id="report">Správa pre lekára (PDF)</button></div>
    </section>
 
+   ${exCard()}
+
    ${remindCard()}
 
    <section class="card">
@@ -121,7 +123,7 @@ function renderParent(){
      <div class="q"><span>Kontrolné video</span>${VMODES.map(([v,l])=>`<label class="chk"><input type="radio" name="vmode" value="${v}" ${vmode===v?"checked":""}> <span>${l}</span></label>`).join("")}
        <p class="note">Pri zapnutom videu sa tréning započíta až po schválení. Teraz: ${verifyOn()?"zapnuté":"vypnuté"}.</p></div>
      <div class="q"><span>Záloha dát</span>
-       <p class="note">Skríningy, tréningy, merania, odmeny a nastavenia (bez videí). Použi pri výmene telefónu. Posledná záloha: <b>${LS(K("lastbk"),null)?fmtD(LS(K("lastbk"),null)):"nikdy"}</b>.</p>
+       <p class="note">Skríningy, tréningy, merania, odmeny, vlastné cviky a nastavenia (bez videí a fotiek cvikov). Použi pri výmene telefónu. Posledná záloha: <b>${LS(K("lastbk"),null)?fmtD(LS(K("lastbk"),null)):"nikdy"}</b>.</p>
        <div class="nav wrap3"><button class="ghost small" id="bkExp">Stiahnuť zálohu</button><label class="ghost small btnghost" for="bkImp">Obnoviť zo zálohy</label><input id="bkImp" class="vh" type="file" accept="application/json,.json"></div>
        <p class="note" id="bkMsg"></p></div>
      ${installCard()}
@@ -164,12 +166,12 @@ function renderParent(){
   el.querySelectorAll(".pay").forEach(b=>b.onclick=()=>{const P2=LS(K("paid"),{}); b.dataset.id.split(",").forEach(i=>P2[i]=today()); LSset(K("paid"),P2); render()});
   $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
   $("report").onclick=openReport;
-  bindRemind($); bindInstall();
+  bindRemind($); bindInstall(); bindEx($);
   $("pinSet").onclick=async()=>{const v=$("pinNew").value; if(!/^\d{4}$/.test(v)){$("pinNewErr").hidden=false;return} LSset(K("pin"),await pinMake(v)); LSset(K("pinfail"),{n:0,until:0}); render()};
   el.querySelectorAll("input[name=maxday]").forEach(i=>i.onchange=()=>{LSset(K("maxday"),+i.value);render()});
   el.querySelectorAll("input[name=phn]").forEach(i=>i.onchange=()=>{const n=+i.value; LSset(K("photo"),n?{on:true,n}:{on:false,n:2}); render()});
   el.querySelectorAll("input[name=vmode]").forEach(i=>i.onchange=()=>{LSset(K("verify"),i.value);render()});
-  const BK=["draft","hist","sessions","docok","paid","pin","verify","meas","introSeen","maxday","height","remind","photo"];
+  const BK=["draft","hist","sessions","docok","paid","pin","verify","meas","introSeen","maxday","height","remind","photo","cex","exoff"];
   $("bkExp").onclick=()=>{const o={app:"achilles",v:1,d:today(),ver:window.APP_VER||"",data:{}}; BK.forEach(k=>{const v=LS(K(k),undefined); if(v!==undefined) o.data[k]=v});
     try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=`achilles-zaloha-${today()}.json`;document.body.appendChild(a);a.click();a.remove();LSset(K("lastbk"),today());render();$("bkMsg").textContent="Záloha stiahnutá do priečinka Stiahnuté. Ulož ju aj mimo telefónu (e-mail, Disk)."}catch(e){$("bkMsg").textContent="Sťahovanie tu nie je dostupné. Funguje v nainštalovanej aplikácii."}};
   $("bkImp").onchange=e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; e.target.value=""; f.text().then(t=>{const o=JSON.parse(t); if(o.app!=="achilles"||!o.data||typeof o.data!=="object") throw 0;
@@ -185,7 +187,7 @@ function renderParent(){
       LSset(K("meas"),[{d:k(0),kl:r1(b2.kl+1.1),kr:r1(b2.kr+1)},{d:k(7),kl:r1(b2.kl+1),kr:r1(b2.kr+1.1)},{d:k(14),kl:r1(b2.kl+.4),kr:r1(b2.kr+.5)}]); render()};
     $("tAnim").onclick=openPlayer;
     $("tFast").onchange=()=>{FAST=$("tFast").checked;try{localStorage.setItem("achilles-test-fast",FAST?"1":"0")}catch(e){}};
-    $("tClear").onclick=()=>{try{["draft","hist","sessions","docok","reward","paid","pin","verify","meas","introSeen","maxday","height","remind","bgsync","photo","pinfail","lastbk","run"].forEach(k=>localStorage.removeItem("achilles-test-"+k))}catch(e){} A={}; PARENT_OK=false; go("home")};
+    $("tClear").onclick=()=>{try{["draft","hist","sessions","docok","reward","paid","pin","verify","meas","introSeen","maxday","height","remind","bgsync","photo","pinfail","lastbk","run","cex","exoff"].forEach(k=>localStorage.removeItem("achilles-test-"+k))}catch(e){} A={}; PARENT_OK=false; go("home")};
     $("tExit").onclick=()=>{try{localStorage.removeItem("achilles-mode")}catch(e){} try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""} PARENT_OK=false; reload()};
   }
 }

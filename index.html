@@ -372,6 +372,23 @@ body.vtrain main{flex:1;min-height:0;display:flex}
 @media (prefers-reduced-motion:no-preference){.figbig .mus{animation:muspulse 1.6s ease-in-out infinite}}
 @keyframes muspulse{0%,100%{opacity:.9}50%{opacity:.45}}
 body.vtrain .bar{display:flex;gap:2px}body.vtrain .bar i{flex:1}body.vtrain .bar i.g{margin-left:7px}body.vtrain .bar i.cur{background:var(--warn)}
+/* editor cvikov */
+.exlist{display:flex;flex-direction:column}
+.exrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.exrow.off .exi,.exrow.off svg{opacity:.45}
+.exi{flex:1;min-width:0;display:flex;flex-direction:column}.exi b{font-size:.95rem}.exi small{color:var(--muted);font-size:.8rem}
+.exb{display:flex;gap:6px;width:100%;justify-content:flex-end}
+.exform{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:6px;border-top:2px solid var(--line)}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.setf textarea{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);resize:vertical}
+.posel{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:4px 0 8px}
+.pose{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer;font-size:.72rem;text-align:center;line-height:1.2}
+.pose input{position:absolute;opacity:0;pointer-events:none}
+.pose:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pose svg.thumb{width:72px;height:58px}
+.phprev{width:72px;height:58px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:4px;font-size:1.6rem;overflow:hidden}
+.phprev img{width:100%;height:100%;object-fit:cover}
+.figbig.flip svg.photo{transform:none}
 </style>
 
 </head><body><div class="wrap">
@@ -1094,6 +1111,7 @@ function dropMedia(){if(T.vid) IDB.del(T.vid); (T.photos||[]).forEach(f=>IDB.del
 async function cleanMedia(){
   try{const d=await IDB.open(), keys=await new Promise((res,rej)=>{const q=d.transaction("v").objectStore("v").getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});
     const keep=new Set(); sessions().forEach(x=>{if(x.status==="pending"){if(x.vid) keep.add(x.vid);(x.photos||[]).forEach(f=>keep.add(f.id))}});
+    LS(K("cex"),[]).forEach(c=>{if(c.photo) keep.add(c.photo)});
     const rn=LS(K("run"),null); if(rn){if(rn.vid) keep.add(rn.vid);(rn.photos||[]).forEach(f=>keep.add(f.id))}
     const busy=view==="train"||view==="done"; if(busy){if(T.vid) keep.add(T.vid);(T.photos||[]).forEach(f=>keep.add(f.id))}
     keys.filter(k=>!keep.has(k)).forEach(k=>IDB.del(k))}catch(e){}
@@ -1108,15 +1126,15 @@ function newTraining(){
 }
 /* ---------- TRÉNING ---------- */
 const EX=[
- {name:"Lýtko čelom k stene",tag:"Zadné koleno vystreté",sets:3,dur:30,sides:true,back:true,
+ {id:"calf",name:"Lýtko čelom k stene",tag:"Zadné koleno vystreté",sets:3,dur:30,sides:true,back:true,
   how:["Postav sa čelom k stene, dlane opri o stenu vo výške ramien.","Cvičená noha vzadu, asi dva kroky od steny, koleno vystreté, päta celá na zemi, špička rovno k stene.","Predné koleno pokrč a posuň boky k stene, kým cítiš ťah v lýtku zadnej nohy. Drž, nehupkaj."]},
- {name:"Achilovka čelom k stene",tag:"Zadné koleno pokrčené",sets:3,dur:30,sides:true,back:true,
+ {id:"achil",name:"Achilovka čelom k stene",tag:"Zadné koleno pokrčené",sets:3,dur:30,sides:true,back:true,
   how:["Čelom k stene, dlane na stene. Zadná noha o pol kroku bližšie k stene ako pri lýtku.","Pokrč obe kolená, zadné koleno tlač dopredu nad prsty. Päta ostáva celá na zemi.","Ťah cítiš nízko, tesne nad pätou. Drž, nehupkaj."]},
- {name:"Päty zo schodu",tag:"Obe nohy naraz",sets:2,dur:30,sides:false,heelLoad:true,
+ {id:"step",name:"Päty zo schodu",tag:"Obe nohy naraz",sets:2,dur:30,sides:false,heelLoad:true,
   how:["Postav sa prednou časťou chodidiel na hranu najnižšieho schodu, drž sa zábradlia.","Kolená vystreté. Pomaly spusti obe päty pod úroveň schodu a vydrž dole.","Bez hupkania. Ak ťa bolí päta, tento cvik vynechaj a povedz to rodičovi."]},
- {name:"Chôdza po pätách",tag:"Rozcvička, posilnenie predkolenia",sets:2,reps:"20 krokov",sides:false,
+ {id:"heelwalk",name:"Chôdza po pätách",tag:"Rozcvička, posilnenie predkolenia",sets:2,reps:"20 krokov",sides:false,
   how:["Naboso, kolená vystreté, špičky a prsty čo najvyššie od zeme.","20 krokov dopredu len po pätách, potom ťukni Hotovo.","Posilňuje svaly predkolenia, ktoré dvíhajú špičku – protiváha k stuhnutému lýtku."]},
- {name:"Drep s pätami dole",tag:"Výdrž v drepe",sets:3,dur:20,sides:false,
+ {id:"squat",name:"Drep s pätami dole",tag:"Výdrž v drepe",sets:3,dur:20,sides:false,
   how:["Chodidlá na šírku ramien, špičky mierne von.","Hlboký drep, päty celé na zemi, kolená nad prstami, chrbát rovno, ruky pred sebou.","Ak padáš dozadu, drž sa zárubne dverí alebo stola."]}
 ];
 const REST=10;
@@ -1235,16 +1253,22 @@ const POSES=[
  // 4 Drep s pätami dole
  {bg:GROUND,hi:{achil:1,calf:1},P:{hip:[84,110],sh:[103,70],head:[110,57],
    n:{knee:[121,113],ankle:[101,139],heel:[93,147],toe:[120,147],elbow:[126,78],hand:[148,76]},
-   f:{knee:[125,110],ankle:[105,138],heel:[98,146],toe:[124,146],elbow:[128,74],hand:[150,72]}},arrow:"M62 92 L62 120"}
+   f:{knee:[125,110],ankle:[105,138],heel:[98,146],toe:[124,146],elbow:[128,74],hand:[150,72]}},arrow:"M62 92 L62 120"},
+ // 5 Stoj – neutrálna postava pre vlastné cviky bez fotky
+ {bg:GROUND,hi:{},P:{hip:[100,80],sh:[101,36],head:[103,22],
+   n:{knee:[104,113],ankle:[105,140],heel:[99,147],toe:[124,147],elbow:[97,60],hand:[98,82]},
+   f:{knee:[96,113],ankle:[94,140],heel:[88,147],toe:[113,147],elbow:[106,60],hand:[107,82]}}}
 ];
 const FIGS=POSES.map(o=>id=>{
   const fig=person(o.P,o.hi), s=o.scale;
   const all=o.bg+(s?`<g transform="translate(${s[0]} ${s[1]}) scale(${s[2]}) translate(${-s[0]} -147)">${fig}</g>`:fig)+(o.arrow?ar(o.arrow,id):"");
   return o.dx?`<g transform="translate(${o.dx} 0)">${all}</g>`:all;
 });
-function figSvg(i,cls=""){
-  const id=`ah${i}${cls}`;
-  return `<svg class="${cls}" viewBox="0 0 200 160" role="img" aria-label="${esc(EX[i].name)}"><defs><marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="6" refY="5.5" orient="auto"><path d="M0 0L11 5.5L0 11Z" fill="var(--warn)"/></marker></defs>${EX[i].fig(id)}</svg>`;
+const EXPH={}; // id fotky vlastného cviku -> objectURL (fotky sú v IndexedDB)
+function figSvg(i,cls=""){return figEx(EX[i],cls,`ah${i}${cls}`)}
+function figEx(e,cls="",id="ahx"){
+  if(e.photo&&EXPH[e.photo]) return `<svg class="${cls} photo" viewBox="0 0 200 160" role="img" aria-label="${esc(e.name)}"><image href="${EXPH[e.photo]}" x="0" y="0" width="200" height="160" preserveAspectRatio="xMidYMid meet"/></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 200 160" role="img" aria-label="${esc(e.name)}"><defs><marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="6" refY="5.5" orient="auto"><path d="M0 0L11 5.5L0 11Z" fill="var(--warn)"/></marker></defs>${e.fig(id)}</svg>`;
 }
 /* ---------- MOTIVÁCIA ---------- */
 // [XP, názov, odmena €] – prahy ≈ počet tréningov × 180 XP, Legend ≈ 100 tréningov
@@ -1375,7 +1399,7 @@ function chartSvg(){
 /* ---------- PREHĽAD PRE SYNA ---------- */
 function renderHome(){
   document.getElementById("stepLabel").textContent="Prehľad";
-  buildPlan();
+  applyEx();
   const hs=hist(), last=hs[0], ss=sessions(), C=ctx(), ac=access(), W=weekDots(ss.filter(okS));
   const doneT=stats(ss.filter(s=>s.status!=="rejected")).doneToday, nToday=todayCount(), mx=maxPerDay();
   const pend=ss.filter(s=>s.status==="pending").length;
@@ -1485,7 +1509,7 @@ let MANG={L:null,R:null}; // uhol holene telefónom pre rozpracované týždenn�
 function renderParent(){
   if(!PARENT_OK){view="home";return renderHome()}
   document.getElementById("stepLabel").textContent="Rodič";
-  buildPlan();
+  applyEx();
   const hs=hist(), last=hs[0], ss=sessions(), C=ctx(), ac=access();
   const pend=ss.filter(s=>s.status==="pending"), base=baseline(), MS=meas(), vmode=LS(K("verify"),"auto");
   const lastM=base?lastKtw():null, mDue=!lastM||dayDiff(today(),lastM.d)>=7;
@@ -1564,6 +1588,8 @@ function renderParent(){
      <div class="nav wrap3"><button class="ghost" id="newScreen">Nový skríning</button><button class="ghost" id="report">Správa pre lekára (PDF)</button></div>
    </section>
 
+   ${exCard()}
+
    ${remindCard()}
 
    <section class="card">
@@ -1578,7 +1604,7 @@ function renderParent(){
      <div class="q"><span>Kontrolné video</span>${VMODES.map(([v,l])=>`<label class="chk"><input type="radio" name="vmode" value="${v}" ${vmode===v?"checked":""}> <span>${l}</span></label>`).join("")}
        <p class="note">Pri zapnutom videu sa tréning započíta až po schválení. Teraz: ${verifyOn()?"zapnuté":"vypnuté"}.</p></div>
      <div class="q"><span>Záloha dát</span>
-       <p class="note">Skríningy, tréningy, merania, odmeny a nastavenia (bez videí). Použi pri výmene telefónu. Posledná záloha: <b>${LS(K("lastbk"),null)?fmtD(LS(K("lastbk"),null)):"nikdy"}</b>.</p>
+       <p class="note">Skríningy, tréningy, merania, odmeny, vlastné cviky a nastavenia (bez videí a fotiek cvikov). Použi pri výmene telefónu. Posledná záloha: <b>${LS(K("lastbk"),null)?fmtD(LS(K("lastbk"),null)):"nikdy"}</b>.</p>
        <div class="nav wrap3"><button class="ghost small" id="bkExp">Stiahnuť zálohu</button><label class="ghost small btnghost" for="bkImp">Obnoviť zo zálohy</label><input id="bkImp" class="vh" type="file" accept="application/json,.json"></div>
        <p class="note" id="bkMsg"></p></div>
      ${installCard()}
@@ -1621,12 +1647,12 @@ function renderParent(){
   el.querySelectorAll(".pay").forEach(b=>b.onclick=()=>{const P2=LS(K("paid"),{}); b.dataset.id.split(",").forEach(i=>P2[i]=today()); LSset(K("paid"),P2); render()});
   $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
   $("report").onclick=openReport;
-  bindRemind($); bindInstall();
+  bindRemind($); bindInstall(); bindEx($);
   $("pinSet").onclick=async()=>{const v=$("pinNew").value; if(!/^\d{4}$/.test(v)){$("pinNewErr").hidden=false;return} LSset(K("pin"),await pinMake(v)); LSset(K("pinfail"),{n:0,until:0}); render()};
   el.querySelectorAll("input[name=maxday]").forEach(i=>i.onchange=()=>{LSset(K("maxday"),+i.value);render()});
   el.querySelectorAll("input[name=phn]").forEach(i=>i.onchange=()=>{const n=+i.value; LSset(K("photo"),n?{on:true,n}:{on:false,n:2}); render()});
   el.querySelectorAll("input[name=vmode]").forEach(i=>i.onchange=()=>{LSset(K("verify"),i.value);render()});
-  const BK=["draft","hist","sessions","docok","paid","pin","verify","meas","introSeen","maxday","height","remind","photo"];
+  const BK=["draft","hist","sessions","docok","paid","pin","verify","meas","introSeen","maxday","height","remind","photo","cex","exoff"];
   $("bkExp").onclick=()=>{const o={app:"achilles",v:1,d:today(),ver:window.APP_VER||"",data:{}}; BK.forEach(k=>{const v=LS(K(k),undefined); if(v!==undefined) o.data[k]=v});
     try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=`achilles-zaloha-${today()}.json`;document.body.appendChild(a);a.click();a.remove();LSset(K("lastbk"),today());render();$("bkMsg").textContent="Záloha stiahnutá do priečinka Stiahnuté. Ulož ju aj mimo telefónu (e-mail, Disk)."}catch(e){$("bkMsg").textContent="Sťahovanie tu nie je dostupné. Funguje v nainštalovanej aplikácii."}};
   $("bkImp").onchange=e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; e.target.value=""; f.text().then(t=>{const o=JSON.parse(t); if(o.app!=="achilles"||!o.data||typeof o.data!=="object") throw 0;
@@ -1642,7 +1668,7 @@ function renderParent(){
       LSset(K("meas"),[{d:k(0),kl:r1(b2.kl+1.1),kr:r1(b2.kr+1)},{d:k(7),kl:r1(b2.kl+1),kr:r1(b2.kr+1.1)},{d:k(14),kl:r1(b2.kl+.4),kr:r1(b2.kr+.5)}]); render()};
     $("tAnim").onclick=openPlayer;
     $("tFast").onchange=()=>{FAST=$("tFast").checked;try{localStorage.setItem("achilles-test-fast",FAST?"1":"0")}catch(e){}};
-    $("tClear").onclick=()=>{try{["draft","hist","sessions","docok","reward","paid","pin","verify","meas","introSeen","maxday","height","remind","bgsync","photo","pinfail","lastbk","run"].forEach(k=>localStorage.removeItem("achilles-test-"+k))}catch(e){} A={}; PARENT_OK=false; go("home")};
+    $("tClear").onclick=()=>{try{["draft","hist","sessions","docok","reward","paid","pin","verify","meas","introSeen","maxday","height","remind","bgsync","photo","pinfail","lastbk","run","cex","exoff"].forEach(k=>localStorage.removeItem("achilles-test-"+k))}catch(e){} A={}; PARENT_OK=false; go("home")};
     $("tExit").onclick=()=>{try{localStorage.removeItem("achilles-mode")}catch(e){} try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""} PARENT_OK=false; reload()};
   }
 }
@@ -1729,7 +1755,8 @@ const SAY=[
 ];
 EX.forEach((e,i)=>{e.say=SAY[i];e.fig=FIGS[i]});
 {const ord=[3,0,1,2,4].map(i=>EX[i]); EX.splice(0,EX.length,...ord);}
-buildPlan();
+const BASE=EX.slice(); // zabudované cviky; EX = aktívny zoznam (zapnuté zabudované + vlastné), zostaví applyEx()
+applyEx();
 const NUM=["","jeden","dva","tri","štyri","päť","šesť","sedem","osem","deväť","desať"];
 const PREP=10, PR=()=>TEST&&FAST?3:PREP;
 let T={i:0,phase:"ready",left:0,end:0,run:false,spoken:true}, tick=null, actx=null, wake=null;
@@ -2018,8 +2045,129 @@ function runGuide(id,sec,startTxt,endTxt){
       left--; if(left>0){out.textContent=`${left} s`; if(left<=3) beep(660,90)} else {clearInterval(GUIDE.iv);GUIDE=null;beep(990,400);out.textContent="Hotovo";speakT(endTxt)} },1000)};
   },true);
 }
+/* ---------- VLASTNÉ CVIKY (od fyzioterapeuta) ----------
+   achilles-cex   = [{id,name,tag,sets,dur|reps,sides,back,how:[…],pose,photo,on}]
+   achilles-exoff = [id zabudovaných cvikov, ktoré sú vypnuté]
+   Dávky zabudovaných cvikov sa tu nemenia (CLAUDE.md). Fotky sú v IndexedDB, nie v zálohe.
+   applyEx() sa volá už pri načítaní (13-trainer) – nesmie siahať na let/const z tohto súboru. */
+const POSE_NAMES=["Lýtko pri stene","Achilovka pri stene","Schod","Chôdza po pätách","Drep","Stoj"];
+function cexObj(c){
+  const how=(c.how||[]).filter(Boolean);
+  return {id:c.id,custom:true,name:c.name,tag:c.tag||"Od fyzioterapeuta",sets:c.sets,
+    ...(c.dur?{dur:c.dur}:{reps:c.reps||"podľa pokynu"}),sides:!!c.sides,back:!!(c.sides&&c.back),
+    how:how.length?how:[c.name],say:how[0]||"",photo:c.photo||null,fig:FIGS[c.pose>=0&&c.pose<FIGS.length?c.pose:5]};
+}
+function applyEx(){
+  const off=LS(K("exoff"),[])||[], cus=(LS(K("cex"),[])||[]).filter(c=>c&&c.on!==false&&c.name);
+  const list=[...BASE.filter(e=>!off.includes(e.id)),...cus.map(cexObj)];
+  EX.splice(0,EX.length,...(list.length?list:BASE));
+  buildPlan();
+}
+async function loadExPhotos(){
+  const need=(LS(K("cex"),[])||[]).filter(c=>c.photo&&!EXPH[c.photo]); if(!need.length) return;
+  let n=0; for(const c of need){try{const bl=await IDB.get(c.photo); if(bl){EXPH[c.photo]=URL.createObjectURL(bl);n++}}catch(e){}}
+  if(n&&view==="home") render();
+}
+async function shrinkImg(f){
+  try{const im=await createImageBitmap(f), s=Math.min(1,800/Math.max(im.width,im.height)), c=document.createElement("canvas");
+    c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||f),"image/jpeg",.8))}catch(e){return f}
+}
+const exDose=e=>`${e.sets} × ${e.dur?e.dur+" s":e.reps}${e.sides?" / noha":""}`;
+let EXED=null, EXNEWPH=null; // rozpracovaný formulár, nová fotka (Blob) pred uložením
+
+function exCard(){
+  const off=LS(K("exoff"),[])||[], cus=LS(K("cex"),[])||[];
+  const row=(e,on,cust)=>`<div class="exrow${on?"":" off"}">${figEx(cust?cexObj(e):e,"thumb","ahe"+e.id)}
+     <div class="exi"><b>${esc(e.name)}</b><small>${esc(exDose(cust?cexObj(e):e))} · ${esc(cust?(e.tag||"Od fyzioterapeuta"):e.tag)}</small></div>
+     <label class="chk"><input type="checkbox" class="exon" data-id="${esc(e.id)}" data-c="${cust?1:0}" ${on?"checked":""}> <span>zapnutý</span></label>
+     ${cust?`<div class="exb"><button class="ghost small exed" data-id="${esc(e.id)}">Upraviť</button><button class="ghost small exdel" data-id="${esc(e.id)}">Zmazať</button></div>`:""}</div>`;
+  return `<section class="card" id="exCard">
+    <span class="who">Cviky</span><h2>Plán tréningu</h2>
+    <p class="note">Cviky od fyzioterapeuta pridaj s dávkou presne podľa neho. Zabudované cviky sa dajú len vypnúť, ich dávky sa nemenia. Zmena zruší rozpracovaný dnešný tréning. Teraz: ${PLAN.length} sérií, asi ${Math.round(planSec/60)} min.</p>
+    <div class="exlist">${BASE.map(e=>row(e,!off.includes(e.id),false)).join("")}${cus.map(c=>row(c,c.on!==false,true)).join("")}</div>
+    <p class="hint" id="exMsg" hidden></p>
+    ${EXED?exForm():`<div class="nav"><button class="ghost small" id="exAdd">Pridať cvik</button></div>`}
+  </section>`;
+}
+function exForm(){
+  const c=EXED, timed=c.dur!=null;
+  return `<div class="exform">
+    <div class="setf"><label for="exName">Názov</label><input id="exName" maxlength="40" value="${esc(c.name||"")}" placeholder="napr. Strečing lýtka na schode"></div>
+    <div class="setf"><label for="exTag">Poznámka (krátko)</label><input id="exTag" maxlength="40" value="${esc(c.tag||"")}" placeholder="Od fyzioterapeuta"></div>
+    <div class="q"><span>Séria</span>
+      <label class="chk"><input type="radio" name="exMode" value="t" ${timed?"checked":""}> <span>Na čas (časovač)</span></label>
+      <label class="chk"><input type="radio" name="exMode" value="r" ${timed?"":"checked"}> <span>Na počet (dieťa ťukne Hotovo)</span></label></div>
+    <div class="exgrid">
+      <div class="setf"><label for="exSets">Počet sérií (1–6)</label><input id="exSets" type="number" inputmode="numeric" min="1" max="6" value="${c.sets||2}"></div>
+      <div class="setf" id="exDurF" ${timed?"":"hidden"}><label for="exDur">Sekúnd (5–180)</label><input id="exDur" type="number" inputmode="numeric" min="5" max="180" value="${c.dur||30}"></div>
+      <div class="setf" id="exRepF" ${timed?"hidden":""}><label for="exReps">Počet</label><input id="exReps" maxlength="20" value="${esc(c.reps||"")}" placeholder="napr. 15 opakovaní"></div>
+    </div>
+    <div class="q"><span>Nohy</span>
+      <label class="chk"><input type="radio" name="exSides" value="1" ${c.sides?"checked":""}> <span>Každá noha zvlášť (Ľ, potom P)</span></label>
+      <label class="chk"><input type="radio" name="exSides" value="0" ${c.sides?"":"checked"}> <span>Obe naraz</span></label>
+      <label class="chk" id="exBackF" ${c.sides?"":"hidden"}><input type="checkbox" id="exBack" ${c.back?"checked":""}> <span>Cvičená noha je vzadu (hlas povie „ľavá noha vzadu“)</span></label></div>
+    <div class="setf"><label for="exHow">Postup – každý krok na nový riadok (prvý sa číta nahlas)</label><textarea id="exHow" rows="3" maxlength="400">${esc((c.how||[]).join("\n"))}</textarea></div>
+    <div class="q"><span>Ilustrácia</span><div class="posel">
+      ${POSE_NAMES.map((n,i)=>`<label class="pose"><input type="radio" name="exPose" value="${i}" ${!c.usePhoto&&(c.pose??5)===i?"checked":""}>${figEx({name:n,fig:FIGS[i]},"thumb","ahp"+i)}<span>${n}</span></label>`).join("")}
+      <label class="pose"><input type="radio" name="exPose" value="ph" ${c.usePhoto?"checked":""}><span class="phprev" id="exPhPrev">${EXNEWPH?`<img src="${URL.createObjectURL(EXNEWPH)}" alt="">`:c.photo&&EXPH[c.photo]?`<img src="${EXPH[c.photo]}" alt="">`:"📷"}</span><span>Vlastná fotka</span></label>
+    </div>
+    <label class="ghost small btnghost" for="exPh">Odfotiť / vybrať fotku</label><input id="exPh" class="vh" type="file" accept="image/*">
+    <p class="note">Napr. fotka z cvičenia u fyzioterapeuta. Ostane len v tomto telefóne, do zálohy sa neukladá.</p></div>
+    <p class="hint" id="exErr" hidden></p>
+    <div class="nav"><button class="ghost small" id="exCancel">Zrušiť</button><button class="primary small" id="exSave">Uložiť cvik</button></div>
+  </div>`;
+}
+function exChanged(){dropRun(); applyEx(); render(); setTimeout(()=>{const c=document.getElementById("exCard"); if(c) c.scrollIntoView({block:"start"})},0)}
+function bindEx($){
+  const msg=t=>{const m=$("exMsg"); if(m){m.textContent=t;m.hidden=false}};
+  document.querySelectorAll(".exon").forEach(i=>i.onchange=()=>{
+    const id=i.dataset.id, cust=i.dataset.c==="1";
+    const off=LS(K("exoff"),[])||[], cus=LS(K("cex"),[])||[];
+    if(cust){const c=cus.find(x=>x.id===id); if(c) c.on=i.checked} else {const k=off.indexOf(id); if(i.checked&&k>=0) off.splice(k,1); if(!i.checked&&k<0) off.push(id)}
+    const active=BASE.filter(e=>!off.includes(e.id)).length+cus.filter(c=>c.on!==false).length;
+    if(!active){i.checked=true; return msg("Aspoň jeden cvik musí ostať zapnutý.")}
+    LSset(K("exoff"),off); LSset(K("cex"),cus); exChanged()});
+  document.querySelectorAll(".exdel").forEach(b=>b.onclick=()=>{
+    const cus=LS(K("cex"),[])||[], c=cus.find(x=>x.id===b.dataset.id); if(!c) return;
+    if(!confirm(`Zmazať cvik „${c.name}“?`)) return;
+    const rest=cus.filter(x=>x!==c), off=LS(K("exoff"),[])||[];
+    if(!(BASE.filter(e=>!off.includes(e.id)).length+rest.filter(x=>x.on!==false).length)) return msg("Aspoň jeden cvik musí ostať zapnutý. Najprv zapni iný cvik.");
+    if(c.photo){IDB.del(c.photo); delete EXPH[c.photo]}
+    LSset(K("cex"),rest); exChanged()});
+  document.querySelectorAll(".exed").forEach(b=>b.onclick=()=>{const c=(LS(K("cex"),[])||[]).find(x=>x.id===b.dataset.id); if(!c) return; EXED={...c,usePhoto:!!c.photo}; EXNEWPH=null; render(); setTimeout(()=>$("exName")&&$("exName").scrollIntoView({block:"center"}),0)});
+  if($("exAdd")) $("exAdd").onclick=()=>{EXED={sets:2,dur:30,sides:true,back:false,how:[],pose:5}; EXNEWPH=null; render(); setTimeout(()=>$("exName")&&$("exName").focus(),0)};
+  if(!$("exSave")) return;
+  document.querySelectorAll("input[name=exMode]").forEach(r=>r.onchange=()=>{const t=r.value==="t"; $("exDurF").hidden=!t; $("exRepF").hidden=t});
+  document.querySelectorAll("input[name=exSides]").forEach(r=>r.onchange=()=>{$("exBackF").hidden=r.value!=="1"});
+  $("exPh").onchange=async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; EXNEWPH=await shrinkImg(f);
+    $("exPhPrev").innerHTML=`<img src="${URL.createObjectURL(EXNEWPH)}" alt="">`; const r=document.querySelector("input[name=exPose][value=ph]"); if(r) r.checked=true};
+  $("exCancel").onclick=()=>{EXED=null; EXNEWPH=null; render()};
+  $("exSave").onclick=async()=>{
+    const err=t=>{$("exErr").textContent=t;$("exErr").hidden=false};
+    const name=$("exName").value.trim(), timed=document.querySelector("input[name=exMode]:checked").value==="t";
+    const sets=+$("exSets").value, dur=+$("exDur").value, reps=$("exReps").value.trim();
+    const sides=document.querySelector("input[name=exSides]:checked").value==="1";
+    const pv=(document.querySelector("input[name=exPose]:checked")||{}).value, usePhoto=pv==="ph";
+    if(name.length<2) return err("Zadaj názov cviku.");
+    if(!(Number.isInteger(sets)&&sets>=1&&sets<=6)) return err("Počet sérií 1–6.");
+    if(timed&&!(Number.isInteger(dur)&&dur>=5&&dur<=180)) return err("Dĺžka série 5–180 sekúnd.");
+    if(!timed&&!reps) return err("Zadaj počet, napr. 15 opakovaní.");
+    if(usePhoto&&!EXNEWPH&&!EXED.photo) return err("Vyber fotku alebo ilustráciu.");
+    const cus=LS(K("cex"),[])||[], old=cus.find(x=>x.id===EXED.id);
+    const c={id:EXED.id||"c"+Date.now().toString(36),name,tag:$("exTag").value.trim(),sets,...(timed?{dur}:{reps}),sides,back:sides&&$("exBack").checked,
+      how:$("exHow").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6),pose:usePhoto?5:+pv,photo:null,on:old?old.on!==false:true};
+    if(usePhoto){
+      if(EXNEWPH){const pid="x"+Date.now().toString(36); try{await IDB.put(pid,EXNEWPH)}catch(e){return err("Fotku sa nepodarilo uložiť.")} EXPH[pid]=URL.createObjectURL(EXNEWPH); c.photo=pid}
+      else c.photo=EXED.photo;
+    }
+    if(old&&old.photo&&old.photo!==c.photo){IDB.del(old.photo); delete EXPH[old.photo]}
+    if(old) cus[cus.indexOf(old)]=c; else cus.push(c);
+    LSset(K("cex"),cus); EXED=null; EXNEWPH=null; exChanged()};
+}
 render();
 cleanMedia();
+loadExPhotos();
 startAction();
 </script>
-<script>window.APP_VER="2026-12-13-18";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;if(window.appBusy&&appBusy())window.RELOAD_PENDING=true;else location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>
+<script>window.APP_VER="2026-12-13-20";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;if(window.appBusy&&appBusy())window.RELOAD_PENDING=true;else location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>

@@ -8,7 +8,8 @@ const SAY=[
 ];
 EX.forEach((e,i)=>{e.say=SAY[i];e.fig=FIGS[i]});
 {const ord=[3,0,1,2,4].map(i=>EX[i]); EX.splice(0,EX.length,...ord);}
-buildPlan();
+const BASE=EX.slice(); // zabudované cviky; EX = aktívny zoznam (zapnuté zabudované + vlastné), zostaví applyEx()
+applyEx();
 const NUM=["","jeden","dva","tri","štyri","päť","šesť","sedem","osem","deväť","desať"];
 const PREP=10, PR=()=>TEST&&FAST?3:PREP;
 let T={i:0,phase:"ready",left:0,end:0,run:false,spoken:true}, tick=null, actx=null, wake=null;

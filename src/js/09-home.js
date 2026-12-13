@@ -1,7 +1,7 @@
 /* ---------- PREHĽAD PRE SYNA ---------- */
 function renderHome(){
   document.getElementById("stepLabel").textContent="Prehľad";
-  buildPlan();
+  applyEx();
   const hs=hist(), last=hs[0], ss=sessions(), C=ctx(), ac=access(), W=weekDots(ss.filter(okS));
   const doneT=stats(ss.filter(s=>s.status!=="rejected")).doneToday, nToday=todayCount(), mx=maxPerDay();
   const pend=ss.filter(s=>s.status==="pending").length;
