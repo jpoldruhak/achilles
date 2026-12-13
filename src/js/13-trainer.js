@@ -1,8 +1,8 @@
 /* časovač */
 const SAY=[
- "Ruky na stenu, zadné koleno vystreté, päta na zemi, špička rovno. Posuň boky dopredu.",
- "Zadná noha bližšie k stene, pokrč koleno, päta ostáva na zemi.",
- "Stoj na hrane schodu, drž sa a pomaly spusti päty dolu.",
+ "Čelom k stene, dlane na stene. Zadné koleno vystreté, päta na zemi. Posuň boky k stene.",
+ "Čelom k stene. Zadná noha bližšie, pokrč obe kolená, päta ostáva na zemi.",
+ "Stoj na hrane schodu, drž sa zábradlia a pomaly spusti päty dolu.",
  "Choď po pätách, špičky čo najvyššie. Dvadsať krokov.",
  "Hlboký drep, päty celé na zemi, chrbát rovno."
 ];
@@ -112,21 +112,20 @@ function renderTrain(){
     :T.phase==="verify"?`<button class="ghost small" id="noVid">Video sa nedá nahrať</button>`
     :manual?`<button class="primary" id="doneReps" ${mLeft>0?"disabled":""}>${mLeft>0?`Hotovo (o ${Math.ceil(mLeft/1000)} s)`:"Hotovo"}</button>`
     :`<button class="ghost small" id="pause">${T.run?"Pauza":"Pokračovať"}</button><button class="primary" id="skip">${T.phase==="prep"?"Začať hneď":T.left<=D(ex)*.2?"Ďalej":"Preskočiť (nezaráta sa)"}</button>`;
-  const vNote=VOICE&&"speechSynthesis" in window&&!(skVoice||pickVoice())?`<p class="note">Zariadenie nemá slovenský hlas, pokyny sa nečítajú nahlas.</p>`:"";
+  const vNote=VOICE&&"speechSynthesis" in window&&!(skVoice||pickVoice())?`<p class="note vnote">Bez slovenského hlasu – pokyny sa nečítajú nahlas.</p>`:"";
   try{updateJohnny()}catch(e){}
-  el.innerHTML=`<section class="card">
+  el.innerHTML=`<section class="card trainc">
     ${ban}
-    ${T.awayMsg?`<div class="warnbox">Pozastavené, lebo si odišiel z aplikácie. Časovač beží, len keď je aplikácia na obrazovke.</div>`:""}
-    <div class="meta"><span>Séria ${p.set}/${ex.sets}</span><span>${esc(ex.tag)}</span></div>
-    <h1>${esc(ex.name)}</h1>
+    ${T.awayMsg?`<div class="warnbox tight">Pozastavené – odišiel si z aplikácie.</div>`:""}
+    <div class="thead"><h1>${esc(ex.name)}</h1><div class="meta"><span>Séria ${p.set}/${ex.sets}</span><span>${esc(ex.tag)}</span></div></div>
+    <div class="stage${T.phase==="verify"?" sv":""}">${T.phase==="verify"?center:`<div class="figbig ${p.side==="R"?"flip":""} ${p.side?"s"+p.side:""}">${figSvg(p.ei,"big")}<div class="ovl">${center}</div></div>`}</div>
     <p class="sayline">${esc(ex.say)}</p>
-    <div class="stage"><div class="figbig ${p.side==="R"?"flip":""} ${p.side?"s"+p.side:""}">${figSvg(p.ei,"big")}</div><div>${center}</div></div>
-    <div class="nav wrap3">${btns}</div>
+    ${photoCfg().on&&T.phase==="ready"?`<p class="phinfo">Kontrolné fotky: predná kamera ťa ${photoCfg().n}× náhodne odfotí. Uvidí ich iba rodič, potom sa zmažú.</p>`:""}
+    ${photoCfg().on&&camOK===false&&T.phase!=="ready"?`<p class="note warnc">Kamera nie je povolená, fotky sa neurobia – tréning bude čakať na schválenie.</p>`:""}
     ${vNote}
-    ${photoCfg().on&&T.phase==="ready"?`<div class="phinfo"><b>Kontrolné fotky</b>Počas tréningu ťa predná kamera ${photoCfg().n}× náhodne odfotí. Opri telefón tak, aby ťa videla. Fotky uvidí iba rodič a po schválení sa zmažú.</div>`:""}
-    ${photoCfg().on&&camOK===false&&T.phase!=="ready"?`<p class="note warnc">Kamera nie je povolená, kontrolné fotky sa neurobia. Tréning bude čakať na schválenie.</p>`:""}
-    <div class="how"><b>Ako</b><ol>${ex.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
-    <div class="nav"><button class="ghost small" id="vtog">${VOICE?"Hlas: zap.":"Hlas: vyp."}</button><button class="ghost small" id="quit">Ukončiť tréning</button></div>
+    <details class="how howt"><summary>Ako na to</summary><ol>${ex.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>
+    <div class="tnav">${btns}</div>
+    <div class="tnav2"><button class="ghost small" id="vtog">${VOICE?"Hlas: zap.":"Hlas: vyp."}</button><button class="ghost small" id="quit">Ukončiť</button></div>
   </section>`;
   const $=id=>document.getElementById(id);
   if($("go")) $("go").onclick=async()=>{lock(true);T.h0=T.h0??new Date().getHours();beep(440,1); if(photoCfg().on&&camOK!==true) await camPermission(); prep()};

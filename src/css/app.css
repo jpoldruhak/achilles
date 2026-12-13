@@ -330,3 +330,32 @@ body.rptopen>*:not(#rpt){display:none!important}
 .incres{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin-bottom:8px}.incres b{width:100%;text-align:center}
 .incm .card{max-height:92vh;overflow:auto}
 .guide{display:flex;align-items:center;gap:14px;margin:10px 0}.gclock{font-family:var(--f-display);font-size:28px;color:var(--accent)}
+/* tréning na jednu obrazovku (bez posúvania) */
+body.vtrain .wrap{min-height:100vh;min-height:100dvh;height:100dvh;padding-block:8px 8px;gap:6px}
+body.vtrain header .brand{font-size:1.15rem}body.vtrain header .brand svg{width:22px;height:22px}
+body.vtrain main{flex:1;min-height:0;display:flex}
+.trainc{flex:1;min-height:0;padding:10px 12px;gap:8px;overflow:auto}
+.trainc .sideban{padding:6px 10px;gap:10px}
+.trainc .sideban b{width:36px;height:36px;font-size:1.9rem;border-width:2px}
+.trainc .sideban span{font-size:1.35rem}
+.trainc .thead{display:flex;flex-direction:column;gap:2px}
+.trainc h1{font-size:1.55rem}
+.trainc .stage{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+.trainc .figbig{position:relative;flex:1;min-height:0;padding:4px;display:flex;align-items:flex-end;justify-content:center}
+.trainc .figbig svg{width:100%;height:100%;max-width:none}
+.trainc .ovl{position:absolute;top:6px;left:6px;width:38%;max-width:170px;display:flex;justify-content:center}
+.trainc .figbig.flip .ovl{left:auto;right:6px}
+.trainc .ovl .clock{width:100%;background:var(--surface);border-radius:50%}
+.trainc .clock svg{width:100%;max-width:none}
+.trainc .ovl .reps{background:var(--surface);border-radius:6px;padding:4px 10px;white-space:nowrap}
+.trainc .reps{font-size:1.6rem}
+.trainc .sayline{font-size:.95rem;margin:0;line-height:1.3}
+.trainc .phinfo{font-size:.85rem;padding:6px 10px;margin:0}
+.trainc .warnbox.tight{padding:6px 10px;font-size:.9rem}
+.howt{padding:6px 10px}.howt summary{cursor:pointer;font-weight:700}.howt ol{margin:6px 0 0;padding-left:20px;font-size:.92rem}
+.tnav{display:flex;gap:8px}.tnav>*{flex:1}.tnav .ghost.small{flex:.7}
+.tnav2{display:flex;justify-content:space-between;gap:8px}
+.trainc .stage.sv{flex:none}.trainc .verify{font-size:.9rem}.trainc .verify p{margin:4px 0}
+@media (max-height:700px){.trainc h1{font-size:1.3rem}.trainc .sayline{display:none}.trainc .meta{font-size:.7rem}.trainc .vnote{display:none}.trainc .verify p{margin:2px 0;font-size:.85rem}.trainc{gap:6px}}
+@media (prefers-reduced-motion:no-preference){.figbig .mus{animation:muspulse 1.6s ease-in-out infinite}}
+@keyframes muspulse{0%,100%{opacity:.9}50%{opacity:.45}}

@@ -1,15 +1,15 @@
 /* ---------- TRÉNING ---------- */
 const EX=[
- {name:"Lýtko pri stene",tag:"Vystreté koleno",sets:3,dur:30,sides:true,back:true,
-  how:["Ruky na stenu, cvičená noha vzadu asi na dĺžku chodidla a pol.","Zadné koleno vystreté, päta celá na zemi, špička smeruje rovno k stene, nie von.","Klenba nepadá dnu. Posuň boky dopredu, kým cítiš ťah v lýtku. Nehupkaj."]},
- {name:"Achilovka pri stene",tag:"Pokrčené koleno",sets:3,dur:30,sides:true,back:true,
-  how:["Rovnaká pozícia, zadná noha o pol kroku bližšie k stene.","Pokrč obe kolená a zadné tlač dopredu nad prsty, päta ostáva na zemi.","Ťah cítiš nižšie, tesne nad pätou."]},
- {name:"Päty zo schodu",tag:"Obe nohy",sets:2,dur:30,sides:false,heelLoad:true,
-  how:["Stoj prednou časťou chodidiel na hrane najnižšieho schodu, drž sa zábradlia.","Pomaly spusti päty pod úroveň schodu a vydrž, bez hupkania.","Kolená vystreté. Ak ťa bolí päta, tento cvik preskoč."]},
- {name:"Chôdza po pätách",tag:"Rozcvička a posilnenie predkolenia",sets:2,reps:"20 krokov",sides:false,
-  how:["Naboso, špičky a prsty čo najvyššie, kolená vystreté.","20 krokov dopredu, potom ťukni Hotovo. Zahreje lýtka pred strečingom."]},
- {name:"Drep s pätami dole",tag:"Výdrž",sets:3,dur:20,sides:false,
-  how:["Chodidlá na šírku ramien, hlboký drep, päty celé na zemi, chrbát rovno.","Kolená smerujú nad prsty. Ak to nejde, drž sa zárubne dverí alebo stola."]}
+ {name:"Lýtko čelom k stene",tag:"Zadné koleno vystreté",sets:3,dur:30,sides:true,back:true,
+  how:["Postav sa čelom k stene, dlane opri o stenu vo výške ramien.","Cvičená noha vzadu, asi dva kroky od steny, koleno vystreté, päta celá na zemi, špička rovno k stene.","Predné koleno pokrč a posuň boky k stene, kým cítiš ťah v lýtku zadnej nohy. Drž, nehupkaj."]},
+ {name:"Achilovka čelom k stene",tag:"Zadné koleno pokrčené",sets:3,dur:30,sides:true,back:true,
+  how:["Čelom k stene, dlane na stene. Zadná noha o pol kroku bližšie k stene ako pri lýtku.","Pokrč obe kolená, zadné koleno tlač dopredu nad prsty. Päta ostáva celá na zemi.","Ťah cítiš nízko, tesne nad pätou. Drž, nehupkaj."]},
+ {name:"Päty zo schodu",tag:"Obe nohy naraz",sets:2,dur:30,sides:false,heelLoad:true,
+  how:["Postav sa prednou časťou chodidiel na hranu najnižšieho schodu, drž sa zábradlia.","Kolená vystreté. Pomaly spusti obe päty pod úroveň schodu a vydrž dole.","Bez hupkania. Ak ťa bolí päta, tento cvik vynechaj a povedz to rodičovi."]},
+ {name:"Chôdza po pätách",tag:"Rozcvička, posilnenie predkolenia",sets:2,reps:"20 krokov",sides:false,
+  how:["Naboso, kolená vystreté, špičky a prsty čo najvyššie od zeme.","20 krokov dopredu len po pätách, potom ťukni Hotovo.","Posilňuje svaly predkolenia, ktoré dvíhajú špičku – protiváha k stuhnutému lýtku."]},
+ {name:"Drep s pätami dole",tag:"Výdrž v drepe",sets:3,dur:20,sides:false,
+  how:["Chodidlá na šírku ramien, špičky mierne von.","Hlboký drep, päty celé na zemi, kolená nad prstami, chrbát rovno, ruky pred sebou.","Ak padáš dozadu, drž sa zárubne dverí alebo stola."]}
 ];
 const REST=10;
 const D=ex=>TEST&&FAST?3:ex.dur, RST=()=>TEST&&FAST?2:REST;

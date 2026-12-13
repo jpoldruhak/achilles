@@ -30,3 +30,6 @@
 | 2026-12-13 | Inštalácia ostáva PWA (tlačidlo v appke, snímky v manifeste, návod s QR), nie APK | APK (TWA) potrebuje Android SDK, podpisový kľúč a `assetlinks.json`; PWA z Chrome sa inštaluje rovnako ako appka a aktualizuje sa sama |
 | 2026-12-13 | Automatizácia skríningu telefónom ako sklonomerom (akcelerometer), nie kamerou s AI | sklonomer na holeni je overená metóda (weight-bearing lunge), funguje offline bez modelov a bez snímania dieťaťa; kamera by potrebovala MB modelov a fotky |
 | 2026-12-13 | Pri koleno k stene rozhodujú cm, uhol telefónom je kontrola | odmeny a história stoja na cm; prepočet uhol → cm závisí od odhadu rozmerov tela |
+| 2026-12-13 | Tréning na 1 obrazovku: časovač v rohu ilustrácie, postup zbalený, Johnny skrytý | syn cvičí s telefónom opretým o stenu – skrolovanie počas výdrže nie je možné |
+| 2026-12-13 | Ilustrácie ako plochá postava (SVG, končatiny s objemom, oblečenie), nie fotky | realistickejšie než paličkové postavy, 0 kB navyše, offline, farba zvýrazní pracujúci sval |
+| 2026-12-13 | Lýtkové cviky „čelom k stene“, chôdza po pätách = posilnenie predkolenia | presný popis polohy (dlane na stene, noha vzadu); chôdza po pätách precvičuje predný sval holene, nie lýtko. Dávky bez zmeny |

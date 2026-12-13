@@ -10,7 +10,7 @@
 |---|---|
 | `home` | Prehľad pre syna: dnešný tréning (CTA), týždeň 5/7, dlaždice (dni v rade, tréningy, potvrdené cm), rank s kruhom, peniaze + 3 najbližšie odmeny, graf koleno k stene, odznaky, odkazy (úvod, „Čo hrozí“, Rodičovská zóna) |
 | `screen` | Skríning v 7 krokoch (`STEPS`): úvod, dotazník, chôdza po pätách, drep, špička k holeni, koleno k stene, výsledok |
-| `train` | Tréning: banner strany (Ľ modrá / P purpurová / 2 obe), ilustrácia, kruhový časovač, hlas, kontrolné video/fotky |
+| `train` | Tréning na 1 obrazovku bez skrolovania (overené 360×640 až 412×915): banner strany (Ľ modrá / P purpurová / 2 obe), ilustrácia postavy (pracujúci sval pulzuje, šípka smeru pohybu, pri pravej nohe zrkadlovo) s časovačom v rohu, pokyn „Ako na to“ zbalený, hlas, kontrolné video/fotky. Johnny sa počas tréningu nezobrazuje. |
 | `done` | „Ako to bolo?“ (ťahalo / mierne bolelo / bolelo) |
 | `gain` | Výsledok: +XP, +€, nový rank, nové odznaky |
 | `parent` | Rodičovská zóna (po PIN): schvaľovanie, upozornenia (bolesť, stagnácia), týždenné meranie, posledné tréningy, vyplácanie, skríning, správa pre lekára, pripomienky, pravidlá, záloha, testovací režim |
@@ -36,8 +36,8 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 | cvik | dávka | poznámka |
 |---|---|---|
 | Chôdza po pätách | 2 × 20 krokov | rozcvička, tlačidlo Hotovo až po 15 s |
-| Lýtko pri stene (vystreté koleno) | 3 × 30 s / noha | hlásenie „… noha vzadu“ |
-| Achilovka pri stene (pokrčené koleno) | 3 × 30 s / noha | hlásenie „… noha vzadu“ |
+| Lýtko čelom k stene (zadné koleno vystreté) | 3 × 30 s / noha | hlásenie „… noha vzadu“ |
+| Achilovka čelom k stene (zadné koleno pokrčené) | 3 × 30 s / noha | hlásenie „… noha vzadu“ |
 | Päty zo schodu | 2 × 30 s | vynechané pri bolesti päty (`heelLoad`) |
 | Drep s pätami dole | 3 × 20 s | |
 

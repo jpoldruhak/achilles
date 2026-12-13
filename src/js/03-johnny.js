@@ -86,7 +86,8 @@ function jTip(){
     const m={intro:"Testy rob naboso. Ty cvičíš, rodič meria.",history:"Odpovedaj pravdivo, podľa toho vyhodnotím výsledok.",heel:"Špičky hore ako tučniak. Ruky nechaj dole.",squat:"Päty musia ostať na zemi.",df:"Toto robí rodič. Ty len ležíš a uvoľníš nohu.",wall:"Každú nohu zmeraj trikrát. Za každý pol centimeter zlepšenia je odmena."};
     return {k:"s"+s.id,t:m[s.id]};
   }
-  if(view==="train") return T.phase==="verify"?{k:"tv",t:"Kontrolné video! Opri telefón a nahraj sa."}
+  if(view==="train") return null; // tréning musí byť na 1 obrazovku – bez bubliny
+  if(view==="train-old") return T.phase==="verify"?{k:"tv",t:"Kontrolné video! Opri telefón a nahraj sa."}
     :T.phase==="ready"?{k:"tr",t:photoCfg().on?"Pred každou sériou odpočítam od desať. Telefón opri tak, aby ťa videl, občas ťa odfotí.":"Pred každou sériou odpočítam od desať. Sleduj, ktorá noha je na rade."}
     :{k:"tt",t:"Ťahať má, bolieť nie. Keď bolí, povoľ."};
   if(view==="done") return {k:"dn",t:"Ako to bolo? Povedz pravdu, podľa toho upravíme tréning."};

@@ -85,6 +85,7 @@ const radio=(name,opts)=>`<div class="opts" role="radiogroup">${opts.map(([v,l])
 let view="home";
 function render(){renderView();try{updateJohnny()}catch(e){};try{syncReminders()}catch(e){}}
 function renderView(){
+  document.body.classList.toggle("vtrain",view==="train");
   document.getElementById("testbar").hidden=!TEST;
   if(view!=="screen"){document.getElementById("bar").innerHTML="";}
   if(view==="home") return renderHome();
