@@ -1,4 +1,4 @@
-# SPEC – Achilles (stav k verzii 2026-11-04-4)
+# SPEC – Achilles (stav k verzii 2026-12-13-3)
 
 ## Účel a používatelia
 - **Syn (11 r.)**: robí skríning a denný tréning, vidí postup, ranky, odznaky a zarobené eurá.
@@ -41,6 +41,7 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 - Odchod z appky (visibilitychange) pozastaví časovač a zaráta sa do „odišiel z appky“.
 - „Preskočiť“ počas cviku: séria sa zaráta len ak ostáva ≤ 20 % času (tlačidlo sa zmení na „Ďalej“), inak sa zapíše ako preskočená (`skip`) a nepočíta sa do XP ani do celého tréningu. Hodina tréningu (`h`) = čas štartu.
 - Wake Lock počas tréningu. Ukončenie po ≥ polovici sérií sa uloží ako čiastočný tréning.
+- Rozpracovaný tréning (`run`) sa ukladá pred každou sériou. Ak sa appka zavrie (Xiaomi zabíja appky v pozadí), prehľad a Johnny ponúknu „Pokračovať“ od tej istej série (odchod z appky +1) alebo „Uložiť“, ak bol dokončený a neuložený. Platí len v ten istý deň; „Začať odznova“ / „Zahodiť“ ho zmaže aj s médiami.
 
 ## Overovanie
 - **Kontrolné video**: 1 náhodná séria s časovačom, systémová kamera (`input capture=user`), uloženie do IndexedDB. Režim: prvých 14 dní (predvolené) / vždy / vypnuté.
@@ -72,6 +73,8 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 - V appke: štítok „Dnes meranie s rodičom“, Johnny.
 
 ## Dáta (všetko lokálne)
-- localStorage `achilles-<kľúč>` (test: `achilles-test-<kľúč>`): `draft` (rozpracovaný skríning), `hist` (skríningy, max 200, najnovší prvý: d, level, kl, kr, hp), `sessions` (tréningy, max 5 000: id, d, h, sets, of, skip, pain, status ok/pending/rejected, vid, novid, away, photos[], photoFail, photoPlan), `meas` (d, kl, kr, raw), `paid` (id položky → dátum), `pin` ({v:2,s,i,h} PBKDF2-SHA256; starý reťazcový hash sa prevedie pri prvom správnom zadaní), `pinfail` (zlé pokusy, blokovanie), `verify`, `photo`, `maxday`, `height`, `remind`, `bgsync`, `docok`, `introSeen`; mimo prefixu: `achilles-mode`, `achilles-test-fast`, `achilles-voice`.
+- localStorage `achilles-<kľúč>` (test: `achilles-test-<kľúč>`): `draft` (rozpracovaný skríning), `hist` (skríningy, max 200, najnovší prvý: d, level, kl, kr, hp), `sessions` (tréningy, max 5 000: id, d, h, sets, of, skip, pain, status ok/pending/rejected, vid, novid, away, photos[], photoFail, photoPlan), `meas` (d, kl, kr, raw), `paid` (id položky → dátum), `pin` ({v:2,s,i,h} PBKDF2-SHA256; starý reťazcový hash sa prevedie pri prvom správnom zadaní), `pinfail` (zlé pokusy, blokovanie), `run` (rozpracovaný tréning), `lastbk` (dátum poslednej zálohy), `verify`, `photo`, `maxday`, `height`, `remind`, `bgsync`, `docok`, `introSeen`; mimo prefixu: `achilles-mode`, `achilles-test-fast`, `achilles-voice`.
 - IndexedDB `achilles` / `achilles-test`, store `v`: videá (`v…`) a fotky (`p…`). IndexedDB `achilles-sw`, store `s`: `state` a `flags` pre pripomienky v service workeri.
-- Záloha: JSON export/import v Rodičovskej zóne (bez médií).
+- Záloha: JSON export/import v Rodičovskej zóne (bez médií). Pred obnovou potvrdenie s počtami (záloha vs. telefón). Dátum poslednej zálohy `lastbk`; upozornenie, ak záloha nikdy nebola (pri ≥ 3 tréningoch) alebo je staršia ako 30 dní.
+- Aktualizácia: nový service worker obnoví stránku hneď len na prehľade; inde (tréning, skríning, rodičovská zóna, animácia, PIN) až pri návrate na prehľad.
+- Písma sú samostatné woff2 súbory v cache service workera (index.html ~157 kB namiesto ~330 kB → rýchlejšie network-first načítanie s limitom 2,5 s).

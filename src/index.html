@@ -1,0 +1,23 @@
+<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d131c"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Achilles skríning</title>
+<!--@FONTS-->
+<style>
+<!--@CSS-->
+</style>
+
+</head><body><div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3 L13 21 L27 21" fill="none" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter"/><path d="M13 13 A8 8 0 0 1 21 21" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="5" y="25" width="24" height="3" fill="var(--ink)"/></svg>
+      Achilles
+    </div>
+    <span class="step-label" id="stepLabel"></span>
+  </header>
+  <div class="testbar" id="testbar" hidden>Testovací režim · samostatné dáta, ostrý profil sa nemení</div>
+  <div class="bar" id="bar"></div>
+  <main id="screen"></main>
+</div>
+
+<script>
+<!--@JS-->
+</script>
+<script>window.APP_VER="@VER@";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;if(window.appBusy&&appBusy())window.RELOAD_PENDING=true;else location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>

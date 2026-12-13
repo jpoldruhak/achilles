@@ -19,9 +19,9 @@
 - [x] História tréningov pre rodiča: tabuľka posledných 60 (dátum, hodina, série, preskočené, odchody, bolesť, stav) (2026-12-12; kalendárové zobrazenie nie)
 
 ## 3. Technický dlh
-- [ ] `src/app.html` má ~136 kB a ~1 600 riadkov v jednom bloku – rozdeliť na moduly (src/js/*.js) a build ich spojí; bez frameworku
-- [ ] Písma ako base64 (~186 kB) – zvážiť samostatné woff2 súbory v cache SW
-- [ ] Download zálohy cez `<a download>` funguje len v nainštalovanej appke – ok, len zdokumentovať v UI
+- [x] Rozdelené na `src/index.html`, `src/css/`, `src/js/01–13-*.js`; build ich spojí do 1 súboru, výstup overený bajt po bajte (2026-12-13)
+- [x] Písma ako samostatné woff2 v `fonts/`, cache v SW, overené offline v smoke teste (2026-12-13)
+- [x] Záloha: potvrdenie pred obnovou, dátum poslednej zálohy, pripomienka po 30 dňoch (2026-12-13)
 - [ ] Pripomienky pri zavretej appke závisia od Periodic Background Sync (Chrome rozhoduje o frekvencii, Xiaomi obmedzuje pozadie) – pri serveri (bod 1a) prejsť na Web Push
 
 ## Známe limity

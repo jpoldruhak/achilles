@@ -23,3 +23,7 @@
 | 2026-12-12 | Zlepšenie: 1 hodnota na deň; termín merania od najnovšieho záznamu | 2 záznamy z jedného dňa nie sú 2 nezávislé potvrdenia (chyba merania ±0,6 cm) |
 | 2026-12-12 | Stagnácia a opakovaná bolesť = upozornenie rodičovi, nie automatická zmena tréningu | dávkovanie mení len Jan po porade s lekárom |
 | 2026-12-12 | Siroty médií (fotky/videá bez čakajúceho tréningu) sa mažú pri štarte | fotky dieťaťa nesmú zostať v telefóne po zrušenom alebo prerušenom tréningu |
+| 2026-12-13 | Zdroj rozdelený na moduly, ktoré build spojí do 1 `<script>` (bez ES modulov a bundlera) | kód sa dá čítať po častiach, nasadenie ostáva 1 HTML súbor; spoločný globálny priestor = žiadna zmena správania (overené zhodou výstupu) |
+| 2026-12-13 | Písma ako súbory v cache SW namiesto base64 | index.html 331 → 157 kB; network-first s limitom 2,5 s na mobilnom pripojení častejšie stihne novú verziu |
+| 2026-12-13 | Rozpracovaný tréning sa ukladá priebežne | Xiaomi zabíja appky v pozadí; strata 10 minút cvičenia demotivuje |
+| 2026-12-13 | Obnova stránky po aktualizácii len na prehľade | aktualizácia sa kontroluje pri každom návrate do appky – uprostred tréningu by ho zmazala |

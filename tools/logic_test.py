@@ -23,7 +23,7 @@ async def main():
         pg = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(f"http://localhost:{PORT}/#test"); await pg.wait_for_timeout(500)
-        await pg.evaluate("""['draft','hist','sessions','meas','pin','pinfail','paid'].forEach(k=>localStorage.removeItem('achilles-test-'+k));
+        await pg.evaluate("""['draft','hist','sessions','meas','pin','pinfail','paid','run','lastbk'].forEach(k=>localStorage.removeItem('achilles-test-'+k));
           localStorage.setItem('achilles-test-introSeen','true');localStorage.setItem('achilles-test-fast','1');localStorage.setItem('achilles-test-verify','"off"');
           localStorage.setItem('achilles-test-photo','{"on":false,"n":2}')""")
         await pg.reload(); await pg.wait_for_timeout(400)
@@ -45,7 +45,31 @@ async def main():
         await to_work(); await pg.wait_for_timeout(2700)   # rýchly časovač 3 s, ostáva < 20 %
         await pg.click("#skip")
         check("séria dotiahnutá na > 80 % sa ráta", await E(f"T.done==={d0}+1 && T.skipped===1"))
-        await E("clearInterval(tick);T.run=false;hush();go('home')")
+        check("počas tréningu sa nová verzia nenačíta (appBusy)", await E("appBusy()===true"))
+
+        # 1b. zabitie appky počas tréningu -> pokračovanie
+        await to_work(); i0, d1 = await E("T.i"), await E("T.done")
+        await pg.reload(); await pg.wait_for_timeout(500)
+        check("rozpracovaný tréning ostal po zavretí appky", await E(f"!!pendingRun() && pendingRun().done==={d1} && pendingRun().i==={i0}") and await pg.is_visible("#runGo"))
+        await pg.click("#runGo"); await pg.wait_for_timeout(200)
+        check("pokračuje od tej istej série, odchod sa zaráta", await E(f"view==='train' && T.i==={i0} && T.done==={d1} && T.skipped===1 && T.away>=1"))
+        await E("clearInterval(tick);T.run=false;hush();T.done=PLAN.length;saveRun(true);go('home')")
+        check("dokončený neuložený tréning ponúkne uloženie", await E("pendingRun().fin===true") and "Uložiť" in await pg.text_content("#runGo"))
+        await pg.click("#runGo"); await pg.wait_for_timeout(200)
+        await pg.check("#tp-pull"); await pg.click("#saveS"); await pg.wait_for_timeout(200)
+        check("po uložení rozpracovaný tréning zmizne", await E("LS(K('run'),null)===null && sessions()[0].skip===1"))
+        await E("go('home')")
+
+        # 1c. obnova zo zálohy sa pýta
+        pg.once("dialog", lambda dlg: asyncio.ensure_future(dlg.dismiss()))
+        await E("PARENT_OK=true;go('parent')")
+        n0 = await E("sessions().length")
+        await pg.set_input_files("#bkImp", files=[{"name": "z.json", "mimeType": "application/json", "buffer": b'{"app":"achilles","v":1,"d":"2026-01-01","data":{"sessions":[]}}'}])
+        await pg.wait_for_timeout(300)
+        check("zrušená obnova zo zálohy nič neprepíše", await E(f"sessions().length==={n0}"))
+        check("pripomienka zálohy (nikdy nestiahnutá)", await E("localStorage.removeItem(K('lastbk')); LSset(K('sessions'),[1,2,3].map(i=>({id:i,d:today(),sets:1,of:1}))); !!backupAge()"))
+        check("bez pripomienky po čerstvej zálohe", await E("LSset(K('lastbk'),today()); backupAge()===null"))
+        await E("localStorage.removeItem(K('lastbk')); PARENT_OK=false; go('home')")
 
         # 2. PIN
         await E("localStorage.setItem(K('pin'),JSON.stringify(ph('1234')))")   # starý formát
@@ -90,7 +114,7 @@ async def main():
         await E("LSset(K('paid'),{'cm0.5':today()})")
         check("vyplatená odmena za cm nezmizne", await E("earned({...ctx(),gain:0}).some(x=>x.id==='cm0.5')"))
         await E("localStorage.removeItem(K('paid'))")
-        await E("['hist','sessions','meas','pin','pinfail','draft'].forEach(k=>localStorage.removeItem('achilles-test-'+k))")
+        await E("['hist','sessions','meas','pin','pinfail','draft','run','lastbk'].forEach(k=>localStorage.removeItem('achilles-test-'+k))")
         await b.close()
     srv.shutdown()
     print("OK" if not errs else "CHYBY: " + "; ".join(errs))

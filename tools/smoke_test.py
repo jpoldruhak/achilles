@@ -4,7 +4,8 @@
 Spustenie:  python tools/smoke_test.py
 Predpoklad: pip install playwright && playwright install chromium
 Prejde testovací režim: ukážkový skríning (oranžová), celý tréning s rýchlymi časovačmi,
-uloženie, schválenie v rodičovskej zóne, správa pre lekára (tools/report.png, tools/report.pdf). Skončí chybou pri JS chybe alebo vodorovnom posúvaní.
+uloženie, schválenie v rodičovskej zóne, správa pre lekára (tools/report.png, tools/report.pdf),
+písma a offline štart zo service workera. Skončí chybou pri JS chybe alebo vodorovnom posúvaní.
 """
 import asyncio, functools, http.server, pathlib, sys, threading
 from playwright.async_api import async_playwright
@@ -54,6 +55,14 @@ async def main():
         await pg.click("#lockBtn"); await pg.wait_for_timeout(300)
         if await pg.evaluate("document.documentElement.scrollWidth > innerWidth"): errs.append("vodorovné posúvanie")
         await pg.screenshot(path=str(ROOT / "tools" / "smoke.png"), full_page=True)
+        # písma zo súborov a offline štart zo service workera
+        FONTS_OK = "document.fonts.ready.then(()=>['Saira','Saira Condensed'].every(n=>[...document.fonts].some(f=>f.family.replace(/[\"']/g,'')===n&&f.status==='loaded')))"
+        if not await pg.evaluate(FONTS_OK): errs.append("písma sa nenačítali")
+        await pg.evaluate("navigator.serviceWorker.ready"); await pg.wait_for_timeout(500)
+        await ctx.set_offline(True); await pg.reload(); await pg.wait_for_timeout(800)
+        if not await pg.is_visible("#parentBtn"): errs.append("offline štart zlyhal")
+        if not await pg.evaluate(FONTS_OK): errs.append("offline bez písiem")
+        await ctx.set_offline(False)
         await b.close()
     srv.shutdown()
     print("OK" if not errs else "CHYBY: " + "; ".join(errs))
