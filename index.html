@@ -371,6 +371,7 @@ body.vtrain main{flex:1;min-height:0;display:flex}
 @media (max-height:700px){.trainc h1{font-size:1.3rem}.trainc .sayline{display:none}.trainc .meta{font-size:.7rem}.trainc .vnote{display:none}.trainc .verify p{margin:2px 0;font-size:.85rem}.trainc{gap:6px}}
 @media (prefers-reduced-motion:no-preference){.figbig .mus{animation:muspulse 1.6s ease-in-out infinite}}
 @keyframes muspulse{0%,100%{opacity:.9}50%{opacity:.45}}
+body.vtrain .bar{display:flex;gap:2px}body.vtrain .bar i{flex:1}body.vtrain .bar i.g{margin-left:7px}body.vtrain .bar i.cur{background:var(--warn)}
 </style>
 
 </head><body><div class="wrap">
@@ -1811,13 +1812,27 @@ function clockSvg(){
    <circle class="prog" cx="110" cy="110" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 110 110)"/>
    <text class="n${hot?" hot":""}" x="110" y="124" text-anchor="middle">${T.phase==="ready"?PR():T.left}</text><text class="l" x="110" y="156" text-anchor="middle">${lab}</text></svg>`;
 }
-function updateClock(){const c=document.getElementById("clock"); if(c) c.innerHTML=clockSvg();
+// odhad zvyšného času: aktuálny krok + pre každý ďalší príprava a výdrž (cvik na počet ~25 s), kontrolné video ~40 s
+const MANSEC=25, VIDSEC=40;
+function remainSec(){
+  const p=PLAN[T.i]; if(!p) return 0; const ex=EX[p.ei], dur=ex.dur?D(ex):MANSEC;
+  let t=T.phase==="work"?T.left:T.phase==="prep"?T.left+dur:T.phase==="manual"?Math.max(5,MANSEC-(Date.now()-(T.mStart||0))/1000):PR()+dur;
+  for(let i=T.i+1;i<PLAN.length;i++){const e=EX[PLAN[i].ei]; t+=PR()+(e.dur?D(e):MANSEC)}
+  if(!T.vidDone&&T.check>=T.i) t+=VIDSEC;
+  return Math.round(t);
+}
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function progHead(){
+  const p=PLAN[T.i]; if(!p) return; const exs=[...new Set(PLAN.map(q=>q.ei))];
+  document.getElementById("stepLabel").textContent=`Cvik ${exs.indexOf(p.ei)+1}/${exs.length} · ${T.i+1}/${PLAN.length} · ešte ${mmss(remainSec())}`;
+}
+function updateClock(){const c=document.getElementById("clock"); if(c) c.innerHTML=clockSvg(); progHead();
   const b=document.getElementById("skip"); if(b&&T.phase==="work") b.textContent=T.left<=D(EX[PLAN[T.i].ei])*.2?"Ďalej":"Preskočiť (nezaráta sa)"}
 
 function renderTrain(){
   const p=PLAN[T.i], ex=EX[p.ei];
-  document.getElementById("stepLabel").textContent=`Cvik ${p.ei+1}/${EX.length}`;
-  document.getElementById("bar").innerHTML=`<i class="on" style="grid-column:1/${Math.max(2,Math.round(T.i/PLAN.length*6)+1)}"></i>`;
+  progHead();
+  document.getElementById("bar").innerHTML=PLAN.map((q,i)=>`<i class="${i<T.i?"on":i===T.i?"cur":""}${i&&PLAN[i-1].ei!==q.ei?" g":""}"></i>`).join("");
   const ban=p.side?`<div class="sideban ${p.side}"><b>${p.side==="L"?"Ľ":"P"}</b><span>${p.side==="L"?"Ľavá noha":"Pravá noha"}${ex.back?" vzadu":""}</span></div>`
                   :`<div class="sideban both"><b>2</b><span>Obe nohy</span></div>`;
   const manual=T.phase==="manual", MINMS=TEST&&FAST?2000:15000;
@@ -1832,12 +1847,13 @@ function renderTrain(){
     :T.phase==="verify"?`<button class="ghost small" id="noVid">Video sa nedá nahrať</button>`
     :manual?`<button class="primary" id="doneReps" ${mLeft>0?"disabled":""}>${mLeft>0?`Hotovo (o ${Math.ceil(mLeft/1000)} s)`:"Hotovo"}</button>`
     :`<button class="ghost small" id="pause">${T.run?"Pauza":"Pokračovať"}</button><button class="primary" id="skip">${T.phase==="prep"?"Začať hneď":T.left<=D(ex)*.2?"Ďalej":"Preskočiť (nezaráta sa)"}</button>`;
+  const nq=PLAN[T.i+1], nxt=!nq?"-":nq.ei!==p.ei?EX[nq.ei].name:"";
   const vNote=VOICE&&"speechSynthesis" in window&&!(skVoice||pickVoice())?`<p class="note vnote">Bez slovenského hlasu – pokyny sa nečítajú nahlas.</p>`:"";
   try{updateJohnny()}catch(e){}
   el.innerHTML=`<section class="card trainc">
     ${ban}
     ${T.awayMsg?`<div class="warnbox tight">Pozastavené – odišiel si z aplikácie.</div>`:""}
-    <div class="thead"><h1>${esc(ex.name)}</h1><div class="meta"><span>Séria ${p.set}/${ex.sets}</span><span>${esc(ex.tag)}</span></div></div>
+    <div class="thead"><h1>${esc(ex.name)}</h1><div class="meta"><span>Séria ${p.set}/${ex.sets}</span><span>${nxt==="-"?"Posledná séria":nxt?`Potom: ${esc(nxt)}`:esc(ex.tag)}</span></div></div>
     <div class="stage${T.phase==="verify"?" sv":""}">${T.phase==="verify"?center:`<div class="figbig ${p.side==="R"?"flip":""} ${p.side?"s"+p.side:""}">${figSvg(p.ei,"big")}<div class="ovl">${center}</div></div>`}</div>
     <p class="sayline">${esc(ex.say)}</p>
     ${photoCfg().on&&T.phase==="ready"?`<p class="phinfo">Kontrolné fotky: predná kamera ťa ${photoCfg().n}× náhodne odfotí. Uvidí ich iba rodič, potom sa zmažú.</p>`:""}
@@ -2006,4 +2022,4 @@ render();
 cleanMedia();
 startAction();
 </script>
-<script>window.APP_VER="2026-12-13-16";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;if(window.appBusy&&appBusy())window.RELOAD_PENDING=true;else location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>
+<script>window.APP_VER="2026-12-13-18";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;if(window.appBusy&&appBusy())window.RELOAD_PENDING=true;else location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>

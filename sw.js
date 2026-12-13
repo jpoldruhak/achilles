@@ -1,4 +1,4 @@
-const C="achilles-2026-12-13-16";
+const C="achilles-2026-12-13-18";
 const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","fonts/saira-400-latin-ext.woff2","fonts/saira-400-latin.woff2","fonts/saira-600-latin-ext.woff2","fonts/saira-600-latin.woff2","fonts/saira-700-latin-ext.woff2","fonts/saira-700-latin.woff2","fonts/saira-condensed-600-latin-ext.woff2","fonts/saira-condensed-600-latin.woff2","fonts/saira-condensed-800-latin-ext.woff2","fonts/saira-condensed-800-latin.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

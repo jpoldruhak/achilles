@@ -46,6 +46,10 @@ async def main():
         await pg.click("#skip")
         check("séria dotiahnutá na > 80 % sa ráta", await E(f"T.done==={d0}+1 && T.skipped===1"))
         check("počas tréningu sa nová verzia nenačíta (appBusy)", await E("appBusy()===true"))
+        await to_work(); r1 = await E("remainSec()"); await pg.wait_for_timeout(1200)
+        lab = await pg.text_content("#stepLabel")
+        check("zvyšný čas klesá a je v hlavičke", await E(f"remainSec()<{r1}") and f"{await E('T.i')+1}/{await E('PLAN.length')}" in lab and "ešte" in lab)
+        check("ukazovateľ: 1 dielik na sériu, hotové/aktuálny", await E("document.querySelectorAll('#bar i').length===PLAN.length && document.querySelectorAll('#bar i.on').length===T.i && !!document.querySelector('#bar i.cur')"))
 
         # 1b. zabitie appky počas tréningu -> pokračovanie
         await to_work(); i0, d1 = await E("T.i"), await E("T.done")

@@ -10,7 +10,7 @@
 |---|---|
 | `home` | Prehľad pre syna: dnešný tréning (CTA), týždeň 5/7, dlaždice (dni v rade, tréningy, potvrdené cm), rank s kruhom, peniaze + 3 najbližšie odmeny, graf koleno k stene, odznaky, odkazy (úvod, „Čo hrozí“, Rodičovská zóna) |
 | `screen` | Skríning v 7 krokoch (`STEPS`): úvod, dotazník, chôdza po pätách, drep, špička k holeni, koleno k stene, výsledok |
-| `train` | Tréning na 1 obrazovku bez skrolovania (overené 360×640 až 412×915): banner strany (Ľ modrá / P purpurová / 2 obe), ilustrácia postavy (pracujúci sval pulzuje, šípka smeru pohybu, pri pravej nohe zrkadlovo) s časovačom v rohu, pokyn „Ako na to“ zbalený, hlas, kontrolné video/fotky. Johnny sa počas tréningu nezobrazuje. |
+| `train` | Tréning na 1 obrazovku bez skrolovania (overené 360×640 až 412×915): banner strany (Ľ modrá / P purpurová / 2 obe), ilustrácia postavy (pracujúci sval pulzuje, šípka smeru pohybu, pri pravej nohe zrkadlovo) s časovačom v rohu, priebeh (hlavička „Cvik 2/4 · 3/17 · ešte 9:54“, pásik s 1 dielikom na sériu, medzera medzi cvikmi, aktuálna oranžová; pri poslednej sérii cviku „Potom: …“; odhad = zvyšok aktuálnej série + 10 s príprava a výdrž za každú ďalšiu, cvik na počet 25 s, kontrolné video 40 s), pokyn „Ako na to“ zbalený, hlas, kontrolné video/fotky. Johnny sa počas tréningu nezobrazuje. |
 | `done` | „Ako to bolo?“ (ťahalo / mierne bolelo / bolelo) |
 | `gain` | Výsledok: +XP, +€, nový rank, nové odznaky |
 | `parent` | Rodičovská zóna (po PIN): schvaľovanie, upozornenia (bolesť, stagnácia), týždenné meranie, posledné tréningy, vyplácanie, skríning, správa pre lekára, pripomienky, pravidlá, záloha, testovací režim |
