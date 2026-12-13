@@ -1323,6 +1323,7 @@ function renderHome(){
    </section>
 
    <div class="links">
+     ${installBtn()}
      <button class="ghost" id="introBtn">Ako funguje appka</button>
      ${last&&last.level!=="green"?`<button class="ghost" id="playAnimH">Čo hrozí, ak sa to nerieši</button>`:""}
      <button class="ghost lockbtn" id="parentBtn"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2" fill="currentColor"/><path d="M7 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Rodičovská zóna</span></button>
@@ -1332,7 +1333,7 @@ function renderHome(){
   if($("runGo")) $("runGo").onclick=()=>{const rn=pendingRun(); if(rn) resumeRun(rn); else render()};
   if($("runDrop")) $("runDrop").onclick=()=>{dropRun();render()};
   if($("newScreen")) $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
-  $("introBtn").onclick=openIntro;
+  $("introBtn").onclick=openIntro; bindInstall();
   if($("playAnimH")) $("playAnimH").onclick=openPlayer;
   $("parentBtn").onclick=()=>askPin(()=>{PARENT_OK=true;go("parent")},"Rodičovská zóna");
 }
@@ -1461,6 +1462,7 @@ function renderParent(){
        <p class="note">Skríningy, tréningy, merania, odmeny a nastavenia (bez videí). Použi pri výmene telefónu. Posledná záloha: <b>${LS(K("lastbk"),null)?fmtD(LS(K("lastbk"),null)):"nikdy"}</b>.</p>
        <div class="nav wrap3"><button class="ghost small" id="bkExp">Stiahnuť zálohu</button><label class="ghost small btnghost" for="bkImp">Obnoviť zo zálohy</label><input id="bkImp" class="vh" type="file" accept="application/json,.json"></div>
        <p class="note" id="bkMsg"></p></div>
+     ${installCard()}
      <p class="note">Verzia aplikácie: <b>${esc(window.APP_VER||"náhľad")}</b></p>
      <p class="note">XP: 5 za sériu, 50 za celý tréning, bonus 5 × dni v rade (max 50) raz denne. Do XP sa počíta najviac ${maxPerDay()} ${maxPerDay()===1?"tréning":"tréningy"} denne.</p>
      ${TEST?"":`<div class="nav"><button class="ghost small" id="tMode">Testovací režim</button></div>`}
@@ -1498,7 +1500,7 @@ function renderParent(){
   el.querySelectorAll(".pay").forEach(b=>b.onclick=()=>{const P2=LS(K("paid"),{}); b.dataset.id.split(",").forEach(i=>P2[i]=today()); LSset(K("paid"),P2); render()});
   $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
   $("report").onclick=openReport;
-  bindRemind($);
+  bindRemind($); bindInstall();
   $("pinSet").onclick=async()=>{const v=$("pinNew").value; if(!/^\d{4}$/.test(v)){$("pinNewErr").hidden=false;return} LSset(K("pin"),await pinMake(v)); LSset(K("pinfail"),{n:0,until:0}); render()};
   el.querySelectorAll("input[name=maxday]").forEach(i=>i.onchange=()=>{LSset(K("maxday"),+i.value);render()});
   el.querySelectorAll("input[name=phn]").forEach(i=>i.onchange=()=>{const n=+i.value; LSset(K("photo"),n?{on:true,n}:{on:false,n:2}); render()});
@@ -1763,7 +1765,47 @@ function renderDone(){
   };
 }
 
+/* ---------- INŠTALÁCIA (PWA) ---------- */
+// Chrome/Android: systémová výzva cez beforeinstallprompt; inak návod. Appka a stránka v prehliadači zdieľajú tie isté dáta.
+let INST={ev:null,done:false};
+const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();INST.ev=e;if(view==="home"||view==="parent")render()});
+addEventListener("appinstalled",()=>{INST.ev=null;INST.done=true;if(view==="home"||view==="parent")render()});
+async function doInstall(){
+  if(!INST.ev) return openInstallHelp();
+  const e=INST.ev; INST.ev=null;
+  try{await e.prompt(); const c=await e.userChoice; if(c&&c.outcome==="accepted") INST.done=true}catch(_){}
+  render();
+}
+function installSteps(){
+  if(isIOS()) return ["Otvor túto stránku v Safari.","Ťukni na Zdieľať (štvorec so šípkou).","Vyber „Pridať na plochu“ a potvrď."];
+  return ["Otvor túto stránku v Chrome.","Vpravo hore ťukni na ⋮.","Vyber „Inštalovať aplikáciu“ (alebo „Pridať na plochu“ → Inštalovať).","Ikona Achilles sa objaví na ploche, spúšťa sa na celú obrazovku a funguje aj bez internetu."];
+}
+function openInstallHelp(){
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="card" role="dialog" aria-label="Inštalácia"><span class="who">Inštalácia</span><h2>Achilles na plochu</h2>
+    <ol class="find">${installSteps().map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+    <p class="note">Dáta ostanú: aplikácia a stránka v prehliadači zdieľajú tie isté údaje. Adresa: <b>${esc(location.origin+location.pathname)}</b></p>
+    <div class="nav"><button class="primary" id="instOk">Rozumiem</button></div></div>`;
+  document.body.appendChild(m); m.querySelector("#instOk").onclick=()=>m.remove();
+}
+// tlačidlo na prehľade – len keď appka nie je nainštalovaná
+function installBtn(){return isStandalone()||INST.done?"":`<button class="${INST.ev?"primary":"ghost"}" id="instBtn">Inštalovať aplikáciu</button>`}
+// karta v rodičovskej zóne
+function installCard(){
+  const st=isStandalone()?"spustená ako nainštalovaná aplikácia":INST.done?"nainštalovaná – otvor ju ikonou na ploche":"beží v prehliadači";
+  return `<div class="q"><span>Inštalácia</span><p class="note">Stav: <b>${st}</b>.${isStandalone()?"":" Nainštalovaná appka sa spúšťa z plochy, na celú obrazovku a bez panela prehliadača; upozornenia a offline režim fungujú spoľahlivejšie."}</p>
+    ${isStandalone()||INST.done?"":`<div class="nav"><button class="${INST.ev?"primary":"ghost"} small" id="instBtnP">${INST.ev?"Inštalovať":"Ako nainštalovať"}</button></div>`}</div>`;
+}
+function bindInstall(){["instBtn","instBtnP"].forEach(id=>{const b=document.getElementById(id); if(b) b.onclick=doInstall})}
+// skratka z ikony (dlhé podržanie): ?a=train
+function startAction(){
+  try{const a=new URLSearchParams(location.search).get("a"); if(!a) return; history.replaceState(null,"",location.pathname+location.hash);
+    if(a==="train"&&access().ok&&hist().length){const rn=pendingRun(); if(rn) resumeRun(rn); else {newTraining();go("train")}}}catch(e){}
+}
 render();
 cleanMedia();
+startAction();
 </script>
-<script>window.APP_VER="2026-12-13-3";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;if(window.appBusy&&appBusy())window.RELOAD_PENDING=true;else location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>
+<script>window.APP_VER="2026-12-13-6";if("serviceWorker" in navigator){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;if(window.appBusy&&appBusy())window.RELOAD_PENDING=true;else location.reload()});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script></body></html>

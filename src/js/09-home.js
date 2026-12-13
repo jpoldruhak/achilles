@@ -66,6 +66,7 @@ function renderHome(){
    </section>
 
    <div class="links">
+     ${installBtn()}
      <button class="ghost" id="introBtn">Ako funguje appka</button>
      ${last&&last.level!=="green"?`<button class="ghost" id="playAnimH">Čo hrozí, ak sa to nerieši</button>`:""}
      <button class="ghost lockbtn" id="parentBtn"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2" fill="currentColor"/><path d="M7 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Rodičovská zóna</span></button>
@@ -75,7 +76,7 @@ function renderHome(){
   if($("runGo")) $("runGo").onclick=()=>{const rn=pendingRun(); if(rn) resumeRun(rn); else render()};
   if($("runDrop")) $("runDrop").onclick=()=>{dropRun();render()};
   if($("newScreen")) $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
-  $("introBtn").onclick=openIntro;
+  $("introBtn").onclick=openIntro; bindInstall();
   if($("playAnimH")) $("playAnimH").onclick=openPlayer;
   $("parentBtn").onclick=()=>askPin(()=>{PARENT_OK=true;go("parent")},"Rodičovská zóna");
 }

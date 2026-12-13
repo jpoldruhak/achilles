@@ -50,8 +50,12 @@ def main():
     assert sw.count("@VER@") == 1 and sw.count("@FONTS@") <= 1
     sw = sw.replace("@VER@", ver).replace('"@FONTS@"', ",".join(f'"fonts/{f.name}"' for f in font_files) or '""')
     (ROOT / "sw.js").write_text(sw, encoding="utf-8")
-    for f in ("manifest.webmanifest", "icon-192.png", "icon-512.png"):
+    for f in ("manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png"):
         shutil.copy(SRC / f, ROOT / f)
+    if (ROOT / "screenshots").exists():
+        shutil.rmtree(ROOT / "screenshots")
+    if (SRC / "screenshots").exists():
+        shutil.copytree(SRC / "screenshots", ROOT / "screenshots")
     (ROOT / ".nojekyll").touch()
     kb = (ROOT / "index.html").stat().st_size // 1024
     print(f"Zostavené, verzia {ver} · index.html {kb} kB · písma {len(font_files)}")

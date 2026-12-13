@@ -27,3 +27,4 @@
 | 2026-12-13 | Písma ako súbory v cache SW namiesto base64 | index.html 331 → 157 kB; network-first s limitom 2,5 s na mobilnom pripojení častejšie stihne novú verziu |
 | 2026-12-13 | Rozpracovaný tréning sa ukladá priebežne | Xiaomi zabíja appky v pozadí; strata 10 minút cvičenia demotivuje |
 | 2026-12-13 | Obnova stránky po aktualizácii len na prehľade | aktualizácia sa kontroluje pri každom návrate do appky – uprostred tréningu by ho zmazala |
+| 2026-12-13 | Inštalácia ostáva PWA (tlačidlo v appke, snímky v manifeste, návod s QR), nie APK | APK (TWA) potrebuje Android SDK, podpisový kľúč a `assetlinks.json`; PWA z Chrome sa inštaluje rovnako ako appka a aktualizuje sa sama |

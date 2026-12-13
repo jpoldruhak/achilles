@@ -63,6 +63,11 @@ async def main():
         if not await pg.is_visible("#parentBtn"): errs.append("offline štart zlyhal")
         if not await pg.evaluate(FONTS_OK): errs.append("offline bez písiem")
         await ctx.set_offline(False)
+        # inštalovateľnosť podľa Chrome (manifest, ikony, service worker)
+        cdp = await ctx.new_cdp_session(pg)
+        ie = (await cdp.send("Page.getInstallabilityErrors"))["installabilityErrors"]
+        if ie: errs.append("neinštalovateľné: " + ", ".join(e["errorId"] for e in ie))
+        if (await cdp.send("Page.getAppManifest")).get("errors"): errs.append("chyby v manifeste")
         await b.close()
     srv.shutdown()
     print("OK" if not errs else "CHYBY: " + "; ".join(errs))

@@ -63,6 +63,11 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 - Do zlepšenia ide 1 hodnota na deň (týždenné meranie má prednosť pred skríningom z toho istého dňa), aby sa 2 záznamy z jedného dňa nerátali ako 2 potvrdenia.
 - Stagnácia: ak oproti stavu spred ≥ 28 dní 2 posledné merania neukážu zlepšenie o 0,5 cm, rodič dostane upozornenie s dochádzkou za 28 dní (pod 20 dní → najprv pravidelnosť; inak poradiť sa s ortopédom). Dávkovanie appka sama nemení.
 
+## Inštalácia
+- PWA z GitHub Pages. Manifest: `id`, popis, kategórie, ikony `any` + `maskable` (postavička na 82 % kvôli orezaniu do kruhu), 3 snímky obrazovky (rozšírené inštalačné okno Chrome, `tools/screenshots.py` z testovacích dát), skratka „Začať tréning“ (`?a=train`, pokračuje v rozpracovanom tréningu).
+- Tlačidlo „Inštalovať aplikáciu“ na prehľade (systémová výzva cez `beforeinstallprompt`, inak návod pre Chrome/Safari); v nainštalovanej appke sa skryje. Stav inštalácie v Rodičovskej zóne → Nastavenia.
+- Návod pre rodiča vrátane nastavení Xiaomi a QR kódu: `INSTALL.md`.
+
 ## Správa pre lekára
 - Rodičovská zóna → Skríning → „Správa pre lekára (PDF)“. Otvorí tlačovú stránku (`#rpt`, vždy svetlá) a cez systémovú tlač Chrome sa uloží ako PDF (A4). Bez knižníc, offline, nič sa neodosiela.
 - Obsah: posledný skríning (výsledok, varovné znaky, obmedzenia, poznámky, všetky odpovede a merania – detail len ak uložený `draft` zodpovedá poslednému záznamu v `hist`), história skríningov, koleno k stene (graf, tabuľka cm a °, potvrdené zlepšenie), dochádzka po týždňoch (max 8, od prvého tréningu), bolesť po tréningoch, aktuálny cvičebný program.

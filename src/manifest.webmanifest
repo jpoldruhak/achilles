@@ -1,31 +1,29 @@
 {
+ "id": "./",
  "name": "Achilles – tréning členka",
  "short_name": "Achilles",
+ "description": "Skríning pohyblivosti členka, denný strečing s časovačom a hlasom, týždenné meranie a odmeny. Funguje offline, dáta ostávajú v telefóne.",
  "lang": "sk",
+ "dir": "ltr",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#0d131c",
  "theme_color": "#0d131c",
+ "categories": ["health", "fitness", "kids"],
  "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "screenshots": [
+  {"src": "screenshots/home.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Prehľad: dnešný tréning, týždeň, rank a odmeny"},
+  {"src": "screenshots/train.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Tréning s časovačom a hlasom"},
+  {"src": "screenshots/parent.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Rodičovská zóna: týždenné meranie koleno k stene"}
+ ],
+ "shortcuts": [
+  {"name": "Začať tréning", "short_name": "Tréning", "url": "./?a=train", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]}
  ]
 }

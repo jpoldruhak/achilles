@@ -122,6 +122,7 @@ function renderParent(){
        <p class="note">Skríningy, tréningy, merania, odmeny a nastavenia (bez videí). Použi pri výmene telefónu. Posledná záloha: <b>${LS(K("lastbk"),null)?fmtD(LS(K("lastbk"),null)):"nikdy"}</b>.</p>
        <div class="nav wrap3"><button class="ghost small" id="bkExp">Stiahnuť zálohu</button><label class="ghost small btnghost" for="bkImp">Obnoviť zo zálohy</label><input id="bkImp" class="vh" type="file" accept="application/json,.json"></div>
        <p class="note" id="bkMsg"></p></div>
+     ${installCard()}
      <p class="note">Verzia aplikácie: <b>${esc(window.APP_VER||"náhľad")}</b></p>
      <p class="note">XP: 5 za sériu, 50 za celý tréning, bonus 5 × dni v rade (max 50) raz denne. Do XP sa počíta najviac ${maxPerDay()} ${maxPerDay()===1?"tréning":"tréningy"} denne.</p>
      ${TEST?"":`<div class="nav"><button class="ghost small" id="tMode">Testovací režim</button></div>`}
@@ -159,7 +160,7 @@ function renderParent(){
   el.querySelectorAll(".pay").forEach(b=>b.onclick=()=>{const P2=LS(K("paid"),{}); b.dataset.id.split(",").forEach(i=>P2[i]=today()); LSset(K("paid"),P2); render()});
   $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};
   $("report").onclick=openReport;
-  bindRemind($);
+  bindRemind($); bindInstall();
   $("pinSet").onclick=async()=>{const v=$("pinNew").value; if(!/^\d{4}$/.test(v)){$("pinNewErr").hidden=false;return} LSset(K("pin"),await pinMake(v)); LSset(K("pinfail"),{n:0,until:0}); render()};
   el.querySelectorAll("input[name=maxday]").forEach(i=>i.onchange=()=>{LSset(K("maxday"),+i.value);render()});
   el.querySelectorAll("input[name=phn]").forEach(i=>i.onchange=()=>{const n=+i.value; LSset(K("photo"),n?{on:true,n}:{on:false,n:2}); render()});

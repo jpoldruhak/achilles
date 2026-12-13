@@ -12,13 +12,15 @@ src/index.html          ZDROJ – kostra stránky (HTML), značky <!--@FONTS-->,
 src/css/app.css         štýly; src/css/fonts.css = @font-face pre písma
 src/js/NN-*.js          skript po moduloch, build ich spojí podľa čísla do 1 <script> (spoločný globálny priestor, bez importov):
                         01 core (dáta, skríning) · 02 player · 03 johnny · 04 reminders · 05 pin-media · 06 training-plan
-                        07 figures · 08 rewards · 09 home · 10 parent · 11 report · 12 gain · 13 trainer
+                        07 figures · 08 rewards · 09 home · 10 parent · 11 report · 12 gain · 13 trainer · 14 install · 99 start (spustenie, musí byť posledný)
 src/fonts/*.woff2       Saira + Saira Condensed (latin, latin-ext) → fonts/, cachuje service worker
 src/sw.js               service worker (cache, pripomienky, periodic sync), značka @VER@
 src/manifest.webmanifest, src/icon-*.png
 tools/build.py          zostaví koreň repa z src/  (index.html, sw.js, fonts/, manifest, ikony, .nojekyll)
 tools/smoke_test.py     Playwright test na 390 px: testovací režim, celý tréning, schválenie, správa pre lekára
-tools/logic_test.py     test pravidiel cez funkcie appky (preskakovanie, PIN, merania, upozornenia, médiá)
+tools/logic_test.py     test pravidiel cez funkcie appky (preskakovanie, PIN, merania, upozornenia, médiá, záloha)
+tools/screenshots.py    snímky pre manifest z testovacích dát → src/screenshots/ (pri zmene vzhľadu spustiť a znova build)
+src/icon-maskable-*.png ikony pre Android (orezanie do kruhu); INSTALL.md = návod na inštaláciu, docs/qr-install.png
 index.html, sw.js, fonts/, …  ZOSTAVENÝ výstup v koreni – GitHub Pages servuje koreň vetvy main. Needitovať priamo.
 ```
 
