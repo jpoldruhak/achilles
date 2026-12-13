@@ -56,16 +56,18 @@ const STEPS=[
   ]},
  {id:"heel",title:"Chôdza po pätách",who:"Robí syn, rodič sleduje",
   how:["Naboso, 20 krokov len po pätách, špičky a prsty hore.","Ruky voľne pozdĺž tela, nebalansovať nimi.","Rodič sleduje, či sa predná časť chodidla dotkne zeme."],
+  guide:[20,"Chôdza po pätách. Naboso, špičky a prsty hore, ruky dole. Dvadsať krokov. Štart.","Stop. Rodič, vyber výsledok."],
   qs:[["heelwalk","Výsledok",[["ok","20 krokov čisto"],["part","Zvládol, ale špičky padajú alebo balansuje"],["no","Nezvládol"]]]]},
  {id:"squat",title:"Hlboký drep",who:"Robí syn, rodič sleduje",
   how:["Chodidlá na šírku ramien, špičky mierne von, naboso.","Hlboký drep, ruky pred sebou, vydržať 10 sekúnd.","Rodič sleduje päty zboku."],
+  guide:[10,"Hlboký drep. Päty celé na zemi, ruky pred sebou. Vydrž desať sekúnd.","Hotovo. Rodič, ostali päty na zemi?"],
   qs:[["squat","Výsledok",[["ok","Päty ostali celé na zemi"],["lift","Päty sa zdvihli"],["fall","Padá dozadu, bez rúk to nejde"]]]]},
  {id:"df",title:"Špička k holeni",who:"Meria rodič",
-  how:["Syn leží na chrbte, noha uvoľnená.","Jednou rukou držte holeň, druhou tlačte dlaňou celé chodidlo k holeni (nie len prsty) do prvého odporu.","Najprv s vystretým kolenom, potom s kolenom pokrčeným na 90°.","Obe nohy."],
+  how:["Syn leží na chrbte, noha uvoľnená.","Jednou rukou držte holeň, druhou tlačte dlaňou celé chodidlo k holeni (nie len prsty) do prvého odporu.","Najprv s vystretým kolenom, potom s kolenom pokrčeným na 90°.","Obe nohy.","Presnejšie: „Zmerať telefónom“ – telefón na chodidle zmeria uhol v stupňoch a výsledok vyberie sám."],
   fig:svgAngle,
   sides:[["dfS","Vystreté koleno"],["dfB","Pokrčené koleno"]]},
  {id:"wall",title:"Koleno k stene",who:"Robí syn, meria rodič",
-  how:["Naboso, čelom k stene, testovaná noha vpredu, druhá vzadu. Chodidlo smeruje rovno k stene.","Posúvaj chodidlo od steny, kým sa koleno ešte dotkne steny a päta ostane celá na zemi. Ak sa päta zdvihne, meranie neplatí.","Rodič zmeria vzdialenosť od špičky palca po stenu.","Každú nohu zmeraj 3-krát. Appka použije prostrednú hodnotu (medián)."],
+  how:["Naboso, čelom k stene, testovaná noha vpredu, druhá vzadu. Chodidlo smeruje rovno k stene.","Posúvaj chodidlo od steny, kým sa koleno ešte dotkne steny a päta ostane celá na zemi. Ak sa päta zdvihne, meranie neplatí.","Rodič zmeria vzdialenosť od špičky palca po stenu.","Každú nohu zmeraj 3-krát. Appka použije prostrednú hodnotu (medián).","Navyše môžeš zmerať uhol holene telefónom – kontrola cm a údaj v stupňoch pre lekára."],
   fig:svgWall,
   nums:[["ktwL","Ľavá noha"],["ktwR","Pravá noha"]], tri:true},
  {id:"result"}
@@ -112,13 +114,17 @@ function renderView(){
     h=`<section class="card"><span class="who">${esc(s.who)}</span><h2>${esc(s.title)}</h2>`;
     if(s.how) h+=`<div class="how"><b>Postup</b><ol>${s.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
     if(s.fig) h+=`<div class="fig">${s.fig}</div>`;
+    if(s.guide) h+=`<div class="guide"><button class="ghost small" id="guideGo">Spustiť s hlasom a časovačom</button><b class="gclock" id="guideOut"></b></div>`;
     if(s.qs) h+=s.qs.map(([n,l,o])=>`<div class="q"><span>${esc(l)}</span>${radio(n,o)}</div>`).join("");
     if(s.sides) h+=s.sides.map(([n,l])=>`<div class="q"><span>${esc(l)}</span><div class="sides">
-       <div class="side"><b>Ľavá</b>${radio(n+"L",SIDE_OPTS)}</div>
-       <div class="side"><b>Pravá</b>${radio(n+"R",SIDE_OPTS)}</div></div></div>`).join("");
+       ${["L","R"].map(x=>`<div class="side"><b>${x==="L"?"Ľavá":"Pravá"}</b>${radio(n+x,SIDE_OPTS)}
+         <button class="ghost small incb" data-inc="df" data-k="${n+x}" data-t="${esc(l)}, ${x==="L"?"ľavá":"pravá"}">Zmerať telefónom</button>
+         ${A[n+x+"deg"]!=null?`<small class="note">Telefónom ${A[n+x+"deg"]>0?"+":""}${dec(A[n+x+"deg"])}° nad 90°</small>`:""}</div>`).join("")}</div></div>`).join("");
     if(s.nums) h+=`<div class="q"><span>Výška syna</span><div class="num hnum"><input type="number" inputmode="decimal" min="100" max="210" step="1" id="height" value="${A.height??(heightCm()||"")}" aria-label="Výška v cm"><span>cm</span></div>
        <p class="note">Výška slúži na prepočet noriem a odhad uhla v stupňoch.</p></div>
-       <div class="sides">${s.nums.map(([n,l])=>`<div class="side"><b>${esc(l)}</b>${[1,2,3].map(k=>`<div class="num n3"><input type="number" inputmode="decimal" min="0" max="25" step="0.1" id="${n}${k}" value="${A[n+k]??""}" aria-label="${esc(l)}, meranie ${k}, cm"><span>cm</span></div>`).join("")}<small class="note" id="${n}med">${A[n]!=null&&A[n]!==""?`Medián ${A[n]} cm ≈ ${degOf(+A[n],+A.height||H_())}°`:""}</small></div>`).join("")}</div>
+       <div class="sides">${s.nums.map(([n,l])=>`<div class="side"><b>${esc(l)}</b>${[1,2,3].map(k=>`<div class="num n3"><input type="number" inputmode="decimal" min="0" max="25" step="0.1" id="${n}${k}" value="${A[n+k]??""}" aria-label="${esc(l)}, meranie ${k}, cm"><span>cm</span></div>`).join("")}<small class="note" id="${n}med">${A[n]!=null&&A[n]!==""?`Medián ${A[n]} cm ≈ ${degOf(+A[n],+A.height||H_())}°`:""}</small>
+         <button class="ghost small incb" data-inc="tibia" data-k="${n.replace("ktw","ang")}" data-t="Koleno k stene, ${esc(l.toLowerCase())}">Zmerať uhol telefónom</button>
+         <small class="note">${A[n.replace("ktw","ang")]!=null?angNote(A[n.replace("ktw","ang")],A[n],parseNum(A.height)):""}</small></div>`).join("")}</div>
        <div><div class="scale"><div>pod ${ktwLim()}</div><div>${ktwLim()}–${ktwOk()}</div><div>${ktwOk()}+ cm</div></div>
        <p class="note" style="margin-top:6px">Orientačné pásma pre vek 10–14 rokov. Ak sa koleno nedotkne steny ani s palcom pri stene, zadaj 0.</p></div>`;
     h+=`<p class="hint" id="hint" hidden>Vyplň všetky položky.</p>
@@ -129,8 +135,13 @@ function renderView(){
   el.querySelectorAll("input[type=number]").forEach(i=>i.addEventListener("input",()=>{A[i.id]=i.value;
     for(const n of ["ktwL","ktwR"]){ const v=[1,2,3].map(k=>parseNum(A[n+k])); if(v.every(x=>!isNaN(x))){A[n]=r1(median(v)); const m=document.getElementById(n+"med"); if(m) m.textContent=`Medián ${A[n]} cm ≈ ${degOf(A[n],parseNum(A.height)||H_())}°`} else if(document.getElementById(n+"1")) A[n]=""; }
     save()}));
+  const gg=document.getElementById("guideGo"); if(gg) gg.onclick=()=>runGuide("guideOut",s.guide[0],s.guide[1],s.guide[2]);
+  el.querySelectorAll(".incb").forEach(b=>b.onclick=()=>openIncline(b.dataset.t,b.dataset.inc==="df"?"sole":"tibia",vals=>{
+    const k=b.dataset.k, m2=r1(median(vals)); A[k+(b.dataset.inc==="df"?"deg":"")]=m2; A[k+"raw"]=vals; if(b.dataset.inc==="df") A[k]=dfCat(m2); save(); render()}));
   const n=document.getElementById("next"), b=document.getElementById("back"), r=document.getElementById("restart");
-  if(n) n.onclick=()=>{ if(!complete(s)){document.getElementById("hint").hidden=false;return} if(STEPS[st+1].id==="result"){ return askPin(()=>{store();st++;render();window.scrollTo(0,0)},"Potvrď meranie skríningu"); } st++; render(); window.scrollTo(0,0)};
+  if(n) n.onclick=()=>{ if(!complete(s)){document.getElementById("hint").hidden=false;return}
+    if(s.nums&&n.dataset.sp!=="1"){ const sp=["ktwL","ktwR"].map(k=>{const v=[1,2,3].map(i=>parseNum(A[k+i]));return Math.max(...v)-Math.min(...v)}), mx=Math.max(...sp);
+      if(mx>1.5){const hn=document.getElementById("hint"); hn.textContent=`Tri merania jednej nohy sa líšia o ${dec(mx.toFixed(1))} cm. Zmeraj znova, alebo ťukni Ďalej ešte raz a uložia sa takto.`; hn.hidden=false; n.dataset.sp="1"; return} } if(STEPS[st+1].id==="result"){ return askPin(()=>{store();st++;render();window.scrollTo(0,0)},"Potvrď meranie skríningu"); } st++; render(); window.scrollTo(0,0)};
   if(b) b.onclick=()=>{st--;render();window.scrollTo(0,0)};
   if(r) r.onclick=()=>{A={};save();st=0;render();window.scrollTo(0,0)};
   const hm=document.getElementById("home"); if(hm) hm.onclick=()=>go("home");
@@ -187,6 +198,8 @@ function evaluate(){
   if(both) info.push("Obmedzenie aj pri pokrčenom kolene: skrátená je celá Achillova šľacha (aj hlboký lýtkový sval).");
   else if(gastro) info.push("Pri pokrčenom kolene je pohyb lepší: skrátený je hlavne povrchový lýtkový sval. Na strečing reaguje dobre.");
 
+  for(const [x,side] of [["L","ľavá"],["R","pravá"]]){ const ang=parseNum(A["ang"+x]), cm=x==="L"?kl:kr;
+    if(!isNaN(ang)&&!isNaN(cm)&&Math.abs(ang-degOf(cm,parseNum(A.height)||H_()))>6) info.push(`Koleno k stene, ${side}: uhol telefónom ${dec(ang)}° nesedí s ${dec(cm)} cm (odhad ${degOf(cm,parseNum(A.height)||H_())}°). Zopakujte meranie, rozhoduje cm.`) }
   const level=red.length?"red":lim.length?"orange":"green";
   return {level,red,lim,info,kl,kr};
 }
@@ -196,7 +209,8 @@ function store(){
   if(parseNum(A.height)>=100) LSset(K("height"),Math.round(parseNum(A.height)));
   if(r.level==="red") LSset(K("docok"),false);
   if(hs[0]&&hs[0].d===d) hs.shift();
-  hs.unshift({d,level:r.level,kl:r.kl,kr:r.kr,hp:A.heelpain==="yes"});
+  const ag=k=>{const v=parseNum(A[k]); return isNaN(v)?undefined:v};
+  hs.unshift({d,level:r.level,kl:r.kl,kr:r.kr,hp:A.heelpain==="yes",al:ag("angL"),ar:ag("angR")});
   try{localStorage.setItem(K("hist"),JSON.stringify(hs.slice(0,200)))}catch(e){}
 }
 
@@ -230,6 +244,7 @@ function risks(level){
 const lbl=v=>({good:"10°+ za 90°",slight:"tesne za 90°",exact:"90°",under:"pod 90°"})[v]||"–";
 const histTable=hs=>`<div class="tbl"><table><thead><tr><th>Dátum</th><th>Výsledok</th><th>Ľavá</th><th>Pravá</th></tr></thead><tbody>${hs.map(x=>`<tr><td>${x.d.split("-").reverse().join(".")}</td><td>${LV[x.level][0]}</td><td>${x.kl} cm</td><td>${x.kr} cm</td></tr>`).join("")}</tbody></table></div>`;
 
+const dfTxt=k=>lbl(A[k])+(A[k+"deg"]!=null?` (${A[k+"deg"]>0?"+":""}${dec(A[k+"deg"])}°)`:"");
 function resultView(){
   const r=evaluate(), [name,head]=LV[r.level];
   let body="";
@@ -242,10 +257,13 @@ function resultView(){
   return `<section class="result ${r.level}"><span class="pill">${name}</span><h1>${head}</h1>${body}</section>${risks(r.level)}
    <section class="card">
      <h2>Východiskové meranie</h2>
-     <div class="stat"><div><small>Koleno k stene · ľavá</small><b>${r.kl} cm</b></div><div><small>Koleno k stene · pravá</small><b>${r.kr} cm</b></div></div>
+     <div class="stat"><div><small>Koleno k stene · ľavá</small><b>${dec(r.kl)} cm</b>${A.angL!=null?`<small>telefón ${dec(A.angL)}°</small>`:""}</div><div><small>Koleno k stene · pravá</small><b>${dec(r.kr)} cm</b>${A.angR!=null?`<small>telefón ${dec(A.angR)}°</small>`:""}</div></div>
+     ${(()=>{const hs=hist(), pv=hs[0]&&hs[0].d===today()?hs[1]:hs[0]; if(!pv) return "";
+       const dv=(r.kl+r.kr)/2-(pv.kl+pv.kr)/2;
+       return `<p class="note">Oproti skríningu ${fmtD(pv.d)} (${LV[pv.level][0].toLowerCase()}): ľavá ${dec(pv.kl)} → ${dec(r.kl)} cm, pravá ${dec(pv.kr)} → ${dec(r.kr)} cm, priemer <b>${dv>=0?"+":""}${dec(dv.toFixed(1))} cm</b>.</p>`})()}
      <div class="tbl"><table><thead><tr><th>Špička k holeni</th><th>Ľavá</th><th>Pravá</th></tr></thead>
-       <tbody><tr><td>Vystreté koleno</td><td>${lbl(A.dfSL)}</td><td>${lbl(A.dfSR)}</td></tr>
-       <tr><td>Pokrčené koleno</td><td>${lbl(A.dfBL)}</td><td>${lbl(A.dfBR)}</td></tr></tbody></table></div>
+       <tbody><tr><td>Vystreté koleno</td><td>${dfTxt("dfSL")}</td><td>${dfTxt("dfSR")}</td></tr>
+       <tr><td>Pokrčené koleno</td><td>${dfTxt("dfBL")}</td><td>${dfTxt("dfBR")}</td></tr></tbody></table></div>
      <p class="note">Pásma pre koleno k stene (pod ${ktwLim()} cm obmedzené, ${ktwOk()} cm a viac v norme) sú orientačné. Dôležitejší je trend z týždenných meraní a rozdiel medzi nohami, ktorý by nemal byť 3 cm a viac.</p>
    </section>
    <section class="card">

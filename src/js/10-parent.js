@@ -24,6 +24,7 @@ function sessRows(ss){
   return `<div class="tbl"><table><thead><tr><th>Dátum</th><th>Série</th><th>Bolesť</th><th>Stav</th></tr></thead><tbody>${ss.map(x=>`<tr><td>${fmtD(x.d).slice(0,6)}${x.h!=null?` ${x.h}h`:""}</td><td>${x.sets}/${x.of}${x.skip?` <small class="warnc">−${x.skip}</small>`:""}${x.away?` <small class="warnc">${x.away}× preč</small>`:""}</td><td>${({pull:"ťahalo",mild:"mierne",hurt:"bolelo"})[x.pain]||"–"}</td><td>${ST[x.status]||ST.ok}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
+let MANG={L:null,R:null}; // uhol holene telefónom pre rozpracované týždenné meranie
 function renderParent(){
   if(!PARENT_OK){view="home";return renderHome()}
   document.getElementById("stepLabel").textContent="Rodič";
@@ -74,9 +75,10 @@ function renderParent(){
        <li>Každú nohu zmeraj 3-krát. Appka použije prostrednú hodnotu (medián).</li>
        <li>Najlepšie v rovnakom čase dňa, pred tréningom, nie po ňom.</li>
        <li>Chyba merania je asi ±0,6 cm, preto sa zlepšenie počíta až po potvrdení v 2 meraniach po sebe.</li></ul></details>
-     ${MS.length?`<div class="tbl"><table><thead><tr><th>Dátum</th><th>Ľavá</th><th>Pravá</th><th>Uhol</th><th>Zmena</th></tr></thead><tbody>${MS.slice(0,6).map(m=>{const dv=(m.kl+m.kr)/2-(base.kl+base.kr)/2;return `<tr><td>${fmtD(m.d)}</td><td>${dec(m.kl)} cm</td><td>${dec(m.kr)} cm</td><td>≈ ${degOf((m.kl+m.kr)/2)}°</td><td>${dv>=0?"+":""}${dec(dv.toFixed(1))} cm</td></tr>`}).join("")}</tbody></table></div>`:""}
+     ${MS.length?`<div class="tbl"><table><thead><tr><th>Dátum</th><th>Ľavá</th><th>Pravá</th><th>Uhol</th><th>Zmena</th></tr></thead><tbody>${MS.slice(0,6).map(m=>{const dv=(m.kl+m.kr)/2-(base.kl+base.kr)/2;return `<tr><td>${fmtD(m.d)}</td><td>${dec(m.kl)} cm</td><td>${dec(m.kr)} cm</td><td>${m.al!=null&&m.ar!=null?`${dec(r1((m.al+m.ar)/2))}° tel.`:`≈ ${degOf((m.kl+m.kr)/2)}°`}</td><td>${dv>=0?"+":""}${dec(dv.toFixed(1))} cm</td></tr>`}).join("")}</tbody></table></div>`:""}
      <div class="q"><span>Výška syna</span><div class="num hnum"><input id="mH" type="number" inputmode="decimal" min="100" max="210" step="1" value="${heightCm()||""}" aria-label="Výška v cm"><span>cm</span></div></div>
-     <div class="sides">${[["L","Ľavá"],["R","Pravá"]].map(([x,l])=>`<div class="side"><b>${l}</b>${[1,2,3].map(k=>`<div class="num n3"><input id="m${x}${k}" type="number" inputmode="decimal" min="0" max="25" step="0.1" aria-label="${l} noha, meranie ${k}, cm"><span>cm</span></div>`).join("")}</div>`).join("")}</div>
+     <div class="sides">${[["L","Ľavá"],["R","Pravá"]].map(([x,l])=>`<div class="side"><b>${l}</b>${[1,2,3].map(k=>`<div class="num n3"><input id="m${x}${k}" type="number" inputmode="decimal" min="0" max="25" step="0.1" aria-label="${l} noha, meranie ${k}, cm"><span>cm</span></div>`).join("")}
+       <button class="ghost small" id="mInc${x}">Uhol telefónom</button><small class="note" id="mAng${x}">${MANG[x]!=null?`${dec(MANG[x])}°`:""}</small></div>`).join("")}</div>
      <p class="hint" id="mErr" hidden>Zadaj 3 merania pre každú nohu.</p>
      <div class="nav"><button class="${mDue?"primary":"ghost"}" id="mSave">Uložiť meranie</button></div>
    </section>`:""}
@@ -155,7 +157,9 @@ function renderParent(){
     if(spread>1.5&&$("mSave").dataset.sp!=="1"){$("mErr").textContent=`Tri merania jednej nohy sa líšia o ${dec(spread.toFixed(1))} cm. Skús zmerať znova, alebo stlač tlačidlo ešte raz a uložia sa takto.`;$("mErr").hidden=false;$("mSave").dataset.sp="1";return}
     const prev=lastKtw(), jump=prev?(l+rr)/2-(prev.kl+prev.kr)/2:0;
     if(Math.abs(jump)>3&&$("mSave").dataset.ok!=="1"){$("mErr").textContent=`Zmena ${jump>0?"+":""}${dec(jump.toFixed(1))} cm oproti poslednému meraniu je nezvyčajne veľká. Skontroluj hodnoty a ak sú správne, stlač tlačidlo znova.`;$("mErr").hidden=false;$("mSave").dataset.ok="1";$("mSave").textContent="Áno, hodnoty sú správne";return}
-    const M2=meas(); if(M2[0]&&M2[0].d===today()) M2.shift(); M2.unshift({d:today(),kl:l,kr:rr,raw:{L:VL,R:VR}}); LSset(K("meas"),M2.slice(0,200)); LSset(K("height"),Math.round(hh)); render()};
+    const M2=meas(); if(M2[0]&&M2[0].d===today()) M2.shift(); M2.unshift({d:today(),kl:l,kr:rr,raw:{L:VL,R:VR},...(MANG.L!=null?{al:MANG.L}:{}),...(MANG.R!=null?{ar:MANG.R}:{})}); MANG={L:null,R:null}; LSset(K("meas"),M2.slice(0,200)); LSset(K("height"),Math.round(hh)); render()};
+  ["L","R"].forEach(x=>{const b=$("mInc"+x); if(b) b.onclick=()=>openIncline(`Koleno k stene, ${x==="L"?"ľavá":"pravá"}`,"tibia",v=>{MANG[x]=r1(median(v));
+    const cm=[1,2,3].map(k=>parseNum($("m"+x+k).value)); $("mAng"+x).innerHTML=cm.every(c=>!isNaN(c))?angNote(MANG[x],r1(median(cm))):`${dec(MANG[x])}°`})});
   if($("mSave")) el.querySelectorAll(".sides input,#mH").forEach(i=>i.addEventListener("input",()=>{const b=$("mSave"); delete b.dataset.sp; delete b.dataset.ok; b.textContent="Uložiť meranie"; $("mErr").hidden=true}));
   el.querySelectorAll(".pay").forEach(b=>b.onclick=()=>{const P2=LS(K("paid"),{}); b.dataset.id.split(",").forEach(i=>P2[i]=today()); LSset(K("paid"),P2); render()});
   $("newScreen").onclick=()=>{A={};save();st=0;go("screen")};

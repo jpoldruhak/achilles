@@ -22,6 +22,11 @@ Prekryvné prvky: Johnny Papaya (dok vpravo dole s bublinou podľa kontextu), pr
 - **Červená** (stačí 1): jednostranná chôdza po špičkách (len ak po špičkách chodí), neskorý začiatok, zhoršovanie, bolesť v pokoji/noci, vysoká klenba/skrčené prsty, slabosť (beh/skoky/schody), oneskorený vývin, rozdiel strán ≥ 2 stupne škály, rozdiel koleno k stene ≥ 3 cm. → tréning zamknutý, kým rodič nepotvrdí „lekár povolil“ (nový červený výsledok povolenie zruší).
 - **Oranžová**: časté chodenie po špičkách, chôdza po pätách alebo drep nezvládnutý, vystreté koleno ≤ 90°, pokrčené < 90°, koleno k stene pod limitom.
 - **Zelená**: inak; tréning voliteľný.
+- **Meranie telefónom (sklonomer, akcelerometer):** uhol = sklon roviny displeja od zvislice (nezávisí od natočenia telefónu). Zmeria sám, keď je uhol 1,5 s stabilný (rozptyl ≤ 1,2°), pípne a ohlási; ďalšie meranie až po pohybe (> 6°). 3 merania → medián.
+  - Špička k holeni: telefón na chodidle displejom k dlani, holeň vodorovne (vystreté koleno: noha na zemi; pokrčené: lýtka na stoličke). Stupne nad 90° → odpoveď sa vyberie sama: ≥ 10° „10° a viac“, ≥ 3° „trochu za 90°“, ≥ −2° „presne 90°“, inak „nedosiahne 90°“. Rodič ju môže zmeniť. Uložené `dfSLdeg`…
+  - Koleno k stene: telefón na prednej strane holene pod kolenom = sklon holene (weight-bearing lunge). Voliteľné, rozhoduje cm (odmeny); rozdiel > 6° od odhadu z cm → upozornenie skontrolovať meranie. Uložené v `hist` a `meas` ako `al`, `ar`; v správe pre lekára „tel.“.
+- Chôdza po pätách (20 s) a drep (10 s): tlačidlo „Spustiť s hlasom a časovačom“.
+- Koleno k stene v skríningu: rozptyl 3 meraní > 1,5 cm → výzva zopakovať (druhé Ďalej uloží). Výsledok porovná s predchádzajúcim skríningom.
 - Pásma koleno k stene podľa výšky H: obmedzené pod `9·H/175` cm, norma od `10·H/175` cm (146 cm → 7,5 / 8,3 cm).
 - Odhad uhla holene: `d = 0,246H·sinθ + 0,03H·cosθ − 0,114H` (≈ 2,1° na 1 cm pri 145 cm).
 - Poznámky: Severova choroba pri bolesti päty, rastový skok, typ skrátenia (gastrocnemius vs. celá šľacha). Pri bolesti päty sa vynechá cvik „Päty zo schodu“.

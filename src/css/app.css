@@ -321,3 +321,12 @@ body.rptopen>*:not(#rpt){display:none!important}
 #rpt footer{margin-top:16px;color:#4b5563;font-size:11px}
 #rpt .rbar{display:flex;gap:8px;justify-content:space-between;position:sticky;top:0;background:#fff;padding:8px 0}#rpt .rnote{color:#4b5563}
 @media print{@page{size:A4;margin:14mm}#rpt{padding:0;max-width:none;min-height:0}#rpt .noprint{display:none!important}body{background:#fff}}
+/* meranie telefónom a sprievodca testom */
+.incb{margin-top:8px;width:100%}
+.incbox{text-align:center;margin:12px 0;padding:14px;border:2px solid var(--line);border-radius:14px}
+.incval{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:1;color:var(--accent)}
+.incunit{color:var(--muted);font-size:14px}
+.incbar{height:8px;background:var(--line);border-radius:4px;margin:12px 0 6px;overflow:hidden}.incbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .12s}
+.incres{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin-bottom:8px}.incres b{width:100%;text-align:center}
+.incm .card{max-height:92vh;overflow:auto}
+.guide{display:flex;align-items:center;gap:14px;margin:10px 0}.gclock{font-family:var(--f-display);font-size:28px;color:var(--accent)}

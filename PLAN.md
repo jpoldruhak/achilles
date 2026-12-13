@@ -14,7 +14,7 @@
 - [x] Export PDF pre ortopéda: skríning, vývoj koleno k stene v cm a °, dochádzka, bolesť po tréningoch (2026-12-12, Rodičovská zóna → Skríning → Správa pre lekára; v telefóne overiť „Uložiť ako PDF“)
 - [~] Progresia dávky (2026-12-12: len upozornenie pre rodiča pri stagnácii, dávkovanie sa nemení – čaká na rozhodnutie Jana/ortopéda): ak sa koleno k stene 4–6 týždňov nezlepší o ≥ 0,5 cm, ponúknuť strečing 2× denne / upozorniť na kontrolu u lekára (nočná dlaha)
 - [ ] Cviky predpísané fyzioterapeutom: editor cvikov v Rodičovskej zóne (názov, séria, čas, strany, ilustrácia/foto)
-- [ ] Meranie uhla gyroskopom (DeviceOrientation, telefón na holeni) ako doplnok k cm
+- [x] Meranie uhla telefónom (akcelerometer): špička k holeni v stupňoch s automatickým výberom odpovede, sklon holene pri koleno k stene, automatické zachytenie pri ustálení (2026-12-13). Overiť na Poco F5 proti uhlomeru.
 - [x] Bezpečnejší PIN: PBKDF2/WebCrypto namiesto jednoduchého hashu, blokovanie po 5 pokusoch (2026-12-12)
 - [x] História tréningov pre rodiča: tabuľka posledných 60 (dátum, hodina, série, preskočené, odchody, bolesť, stav) (2026-12-12; kalendárové zobrazenie nie)
 

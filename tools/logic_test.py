@@ -107,6 +107,35 @@ async def main():
         await E("cleanMedia()"); await pg.wait_for_timeout(300)
         check("osirelá fotka zmazaná, čakajúca ostala", await E("Promise.all([IDB.get('pORPHAN'),IDB.get('pKEEP')]).then(([a,b])=>!a&&!!b)"))
 
+        # 6b. meranie telefónom (simulovaný akcelerometer)
+        await E("""window.feed=async(a,ms)=>{const t0=performance.now(); while(performance.now()-t0<ms){
+            dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x:0.3,y:9.81*Math.cos(a*Math.PI/180),z:9.81*Math.sin(a*Math.PI/180)}}));
+            await new Promise(r=>setTimeout(r,40))}}""")
+        check("uhol: sklon roviny od zvislice, natočenie nevadí", await E(
+            "Math.abs(incAngle({x:0,y:9.81*Math.cos(35*Math.PI/180),z:9.81*Math.sin(35*Math.PI/180)},'tibia')-35)<0.01"
+            " && Math.abs(incAngle({x:9.81*Math.cos(35*Math.PI/180),y:0,z:9.81*Math.sin(35*Math.PI/180)},'tibia')-35)<0.01"
+            " && incAngle({x:0,y:9.81,z:-1.7},'sole')<-9"))
+        check("stupne → kategória špička k holeni", await E("dfCat(12)==='good'&&dfCat(5)==='slight'&&dfCat(0)==='exact'&&dfCat(-6)==='under'"))
+        await E("localStorage.removeItem(K('sessions')); A={...SAMPLE}; delete A.dfSL; save(); st=STEPS.findIndex(x=>x.id==='df'); go('screen')")
+        await pg.click(".incb[data-k='dfSL']"); await pg.wait_for_timeout(200)
+        await E("(async()=>{await feed(12,2300);await feed(30,500);await feed(11,2300);await feed(30,500);await feed(13,2300)})()")
+        check("3 merania zachytené automaticky", await E("!document.getElementById('incOk').disabled"))
+        await pg.click("#incOk"); await pg.wait_for_timeout(200)
+        check("medián +12° → „10° a viac“ vybrané samo", await E("Math.abs(A.dfSLdeg-12)<0.6 && A.dfSL==='good' && document.getElementById('dfSL-good').checked"))
+        await pg.click(".incb[data-k='dfSL']"); await pg.wait_for_timeout(200)
+        await E("feed(12,600)"); await pg.click("#incNo")
+        check("zrušené meranie nič nezmení, senzor sa odpojí", await E("Math.abs(A.dfSLdeg-12)<0.6 && !document.querySelector('.incm')"))
+        await E("st=STEPS.findIndex(x=>x.id==='wall'); go('screen')")
+        await pg.click(".incb[data-k='angL']"); await pg.wait_for_timeout(200)
+        await E("(async()=>{for(const a of [44,43,45]){await feed(a,2300);await feed(20,500)}})()")
+        await pg.click("#incOk"); await pg.wait_for_timeout(200)
+        check("uhol holene uložený, nesúlad s cm hlásený", await E("Math.abs(A.angL-44)<0.6 && document.body.textContent.includes('nesedí')"))
+        await E("A.ktwL1='5';A.ktwL2='7.5';A.ktwL3='6';save();render()"); await pg.click("#next"); await pg.wait_for_timeout(200)
+        check("rozptyl > 1,5 cm v skríningu → výzva zopakovať", await E("STEPS[st].id==='wall' && document.getElementById('hint').textContent.includes('líšia')"))
+        await E("evaluate().info.some(x=>x.includes('nesedí'))") and None
+        check("nesúlad uhla a cm je v nálezoch", await E("evaluate().info.some(x=>x.includes('uhol telefónom'))"))
+        await E("A={}; save(); localStorage.removeItem(K('hist')); go('home')")
+
         # 7. rodičovská zóna sa vykreslí s upozorneniami a históriou
         await E("PARENT_OK=true;go('parent')"); await pg.wait_for_timeout(300)
         check("rodičovská zóna: história tréningov", await E("document.body.textContent.includes('Posledné tréningy')"))

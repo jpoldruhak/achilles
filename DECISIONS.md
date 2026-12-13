@@ -28,3 +28,5 @@
 | 2026-12-13 | Rozpracovaný tréning sa ukladá priebežne | Xiaomi zabíja appky v pozadí; strata 10 minút cvičenia demotivuje |
 | 2026-12-13 | Obnova stránky po aktualizácii len na prehľade | aktualizácia sa kontroluje pri každom návrate do appky – uprostred tréningu by ho zmazala |
 | 2026-12-13 | Inštalácia ostáva PWA (tlačidlo v appke, snímky v manifeste, návod s QR), nie APK | APK (TWA) potrebuje Android SDK, podpisový kľúč a `assetlinks.json`; PWA z Chrome sa inštaluje rovnako ako appka a aktualizuje sa sama |
+| 2026-12-13 | Automatizácia skríningu telefónom ako sklonomerom (akcelerometer), nie kamerou s AI | sklonomer na holeni je overená metóda (weight-bearing lunge), funguje offline bez modelov a bez snímania dieťaťa; kamera by potrebovala MB modelov a fotky |
+| 2026-12-13 | Pri koleno k stene rozhodujú cm, uhol telefónom je kontrola | odmeny a história stoja na cm; prepočet uhol → cm závisí od odhadu rozmerov tela |
